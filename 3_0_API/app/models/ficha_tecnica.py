@@ -12,6 +12,7 @@ PROPOSITO: Define el modelo de base de datos para la tabla 'ficha_tecnica'. Repr
 # Se utiliza para definir columnas, relaciones y como clase base para los modelos
 from app.database.database import db
 
+
 # Define el modelo FichaTecnica que hereda de db.Model, registrandolo como modelo de SQLAlchemy
 class FichaTecnica(db.Model):
     # Nombre de la tabla en la base de datos donde se almacenan las fichas tecnicas
@@ -23,12 +24,16 @@ class FichaTecnica(db.Model):
     # Clave foranea que referencia al producto en la tabla 'producto'
     # ondelete="CASCADE" significa que si se elimina el producto, se eliminan sus fichas tecnicas
     # Identifica a que producto pertenece esta ficha tecnica
-    idProducto = db.Column(db.String(10), db.ForeignKey("producto.idProducto", ondelete="CASCADE"))
+    idProducto = db.Column(
+        db.String(10), db.ForeignKey("producto.idProducto", ondelete="CASCADE")
+    )
 
     # Clave foranea que referencia al insumo en la tabla 'insumo'
     # ondelete="CASCADE" significa que si se elimina el insumo, se eliminan las fichas que lo usan
     # Identifica que insumo se requiere para fabricar el producto
-    idInsumo = db.Column(db.String(10), db.ForeignKey("insumo.idInsumo", ondelete="CASCADE"))
+    idInsumo = db.Column(
+        db.String(10), db.ForeignKey("insumo.idInsumo", ondelete="CASCADE")
+    )
 
     # Cantidad necesaria del insumo para fabricar una unidad del producto
     # Numero decimal con 10 digitos totales y 2 decimales, puede ser nulo
@@ -39,6 +44,6 @@ class FichaTecnica(db.Model):
     # back_populates="fichas_tecnicas" permite acceder desde Producto a todas sus fichas tecnicas
     producto = db.relationship("Producto", back_populates="fichas_tecnicas")
 
-    # Relacion con el modelo Insumo: accede al insumo que se requiere segun esta ficha tecnica
-    # back_populates="fichas_tecnicas" permite acceder desde Insumo a todas las fichas tecnicas donde se usa
+    # Relacion con el modelo Insumo: accede al insumo requerido segun esta ficha tecnica
+    # back_populates="fichas_tecnicas" accede desde Insumo a las fichas tecnicas donde se usa
     insumo = db.relationship("Insumo", back_populates="fichas_tecnicas")

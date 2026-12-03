@@ -24,7 +24,7 @@ class InsumoService:
     def listar_todos():
         """
         Metodo estatico que obtiene todos los insumos del inventario.
-        
+
         Returns:
             list: Lista de todos los objetos Insumo ordenados alfabeticamente
                   por nombre del insumo.
@@ -38,13 +38,13 @@ class InsumoService:
         Método estático que registra un nuevo insumo en el inventario.
         Genera automáticamente un ID único con prefijo "INS" y establece
         la cantidad inicial proporcionada.
-        
+
         Args:
             nombreInsumo (str): Nombre descriptivo del insumo.
             idCategoria (str): Identificador de la categoría a la que pertenece el insumo.
             idUnidad (str): Identificador de la unidad de medida del insumo.
             cantidad (float, optional): Cantidad inicial ingresada. Por defecto 0.
-        
+
         Returns:
             Insumo: Objeto del insumo recién creado con su ID asignado.
         """
@@ -57,7 +57,7 @@ class InsumoService:
             nombreInsumo=nombreInsumo,
             idCategoria=idCategoria,
             idUnidad=idUnidad,
-            cantidad=float(cantidad or 0)
+            cantidad=float(cantidad or 0),
         )
 
         # Agregar el nuevo insumo a la sesión de la base de datos
@@ -74,12 +74,12 @@ class InsumoService:
         """
         Metodo estatico que actualiza los datos de un insumo existente.
         Permite modificar campos individuales sin necesidad de enviar todos los datos.
-        
+
         Args:
             idInsumo (str): Identificador unico del insumo a actualizar.
             **kwargs: Argumentos opcionales con los campos a actualizar
                      (nombreInsumo, idCategoria, idUnidad, cantidad).
-        
+
         Returns:
             Insumo: Objeto insumo actualizado si se encontro, None si no existe.
         """
@@ -106,10 +106,10 @@ class InsumoService:
     def eliminar_insumo(idInsumo):
         """
         Metodo estatico que elimina permanentemente un insumo de la base de datos.
-        
+
         Args:
             idInsumo (str): Identificador unico del insumo a eliminar.
-        
+
         Returns:
             Insumo: Objeto insumo eliminado si existia, None si no se encontro.
         """

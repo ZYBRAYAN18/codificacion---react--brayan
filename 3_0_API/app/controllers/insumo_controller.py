@@ -7,12 +7,12 @@ PROPOSITO: Controlador de insumos encargado de gestionar las operaciones CRUD
            operaciones de escritura requieren rol de administrador.
 """
 
-# Importación de 'request' para acceder a los datos de la petición HTTP entrante
-from flask import request
 # Importación de 'jsonify' para construir respuestas HTTP en formato JSON
-from flask import jsonify
+# Importación de 'request' para acceder a los datos de la petición HTTP entrante
+from flask import jsonify, request
+
 # Importación de decoradores para control de acceso: token JWT y roles
-from app.utils.decorators import token_requerido, rol_requerido
+from app.utils.decorators import rol_requerido, token_requerido
 
 
 class InsumoController:
@@ -35,6 +35,7 @@ class InsumoController:
             # El servicio de reportes es la fuente única de datos que comparten la vista
             # y la exportación a Excel, garantizando consistencia entre ambas.
             from app.services.reporte_service import ReporteService
+
             # Obtener todos los insumos registrados en la base de datos
             insumos = ReporteService.obtener_materias_primas()
             # Retornar respuesta exitosa con la lista de insumos
@@ -55,22 +56,29 @@ class InsumoController:
         data = request.get_json()
         try:
             from app.services.insumo_service import InsumoService
+
             insumo = InsumoService.crear_insumo(
                 nombreInsumo=data.get("nombreInsumo"),
                 idCategoria=data.get("idCategoria"),
                 idUnidad=data.get("idUnidad"),
-                cantidad=data.get("cantidad", 0)  # <-- Leemos y enviamos la cantidad
+                cantidad=data.get("cantidad", 0),  # <-- Leemos y enviamos la cantidad
             )
-            return jsonify({
-                "status": "success",
-                "data": {
-                    "idInsumo": insumo.idInsumo,
-                    "nombreInsumo": insumo.nombreInsumo,
-                    "cantidad": float(insumo.cantidad)
-                }
-            }), 201
+            return (
+                jsonify(
+                    {
+                        "status": "success",
+                        "data": {
+                            "idInsumo": insumo.idInsumo,
+                            "nombreInsumo": insumo.nombreInsumo,
+                            "cantidad": float(insumo.cantidad),
+                        },
+                    }
+                ),
+                201,
+            )
         except Exception as e:
             return jsonify({"status": "error", "message": str(e)}), 400
+
     @staticmethod
     @rol_requerido("ROL-001")
     def actualizar_insumo(idInsumo):
@@ -85,12 +93,16 @@ class InsumoController:
         try:
             # Importación diferida del servicio de insumos
             from app.services.insumo_service import InsumoService
+
             # Llamar al servicio para actualizar el insumo con los datos recibidos
             # Se desempaqueta el diccionario **data para pasar cada campo como argumento
             insumo = InsumoService.actualizar_insumo(idInsumo, **data)
             # Si el insumo no fue encontrado, retornar error 404
             if not insumo:
-                return jsonify({"status": "error", "message": "Insumo no encontrado"}), 404
+                return (
+                    jsonify({"status": "error", "message": "Insumo no encontrado"}),
+                    404,
+                )
             # Retornar mensaje de éxito si la actualización fue correcta
             return jsonify({"status": "success", "message": "Insumo actualizado"}), 200
         except Exception as e:
@@ -108,10 +120,14 @@ class InsumoController:
         try:
             # Importación diferida del servicio de insumos
             from app.services.insumo_service import InsumoService
+
             # Llamar al servicio para eliminar el insumo y verificar si fue exitoso
             if InsumoService.eliminar_insumo(idInsumo):
                 # Retornar mensaje de éxito si la eliminación fue correcta
-                return jsonify({"status": "success", "message": "Insumo eliminado"}), 200
+                return (
+                    jsonify({"status": "success", "message": "Insumo eliminado"}),
+                    200,
+                )
             # Si el insumo no fue encontrado, retornar error 404
             return jsonify({"status": "error", "message": "Insumo no encontrado"}), 404
         except Exception as e:

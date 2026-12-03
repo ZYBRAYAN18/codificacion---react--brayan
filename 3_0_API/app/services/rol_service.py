@@ -23,7 +23,7 @@ class RolService:
     def listar_todos():
         """
         Metodo estatico que obtiene todos los roles registrados en el sistema.
-        
+
         Returns:
             list: Lista de todos los objetos Rol existentes en la base de datos.
         """
@@ -36,10 +36,10 @@ class RolService:
         Metodo estatico que registra un nuevo rol en el sistema.
         Genera automaticamente un ID unico con prefijo "ROL" y convierte
         el nombre del rol a mayusculas para consistencia.
-        
+
         Args:
             nombreRol (str): Nombre del rol a crear (ej: Administrador, Empleado).
-        
+
         Returns:
             Rol: Objeto del rol recien creado con su ID asignado.
         """

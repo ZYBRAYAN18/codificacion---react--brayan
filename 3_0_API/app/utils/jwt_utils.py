@@ -9,13 +9,13 @@ les asigna un tiempo de expiracion de 12 horas y los firma con un secreto conoci
 solo por el servidor para evitar falsificaciones.
 """
 
-# Importa la libreria PyJWT para codificar y decodificar tokens JWT
-# jwt.encode() genera un token firmado y jwt.decode() lo verifica y extrae el payload
-import jwt
-
 # Importa datetime para manejar fechas y horas, necesario para establecer
 # la fecha de emision (iat) y la fecha de expiracion (exp) del token
 import datetime
+
+# Importa la libreria PyJWT para codificar y decodificar tokens JWT
+# jwt.encode() genera un token firmado y jwt.decode() lo verifica y extrae el payload
+import jwt
 
 # Importa current_app de Flask para acceder a la configuracion de la aplicacion
 # current_app permite obtener variables de config como SECRET_KEY de forma segura
@@ -41,28 +41,27 @@ def generar_token(usuario):
     payload = {
         # Identificador unico del usuario en la base de datos
         "idUsuario": usuario.idUsuario,
-
         # Correo electronico del usuario, util para mostrar en la interfaz
         "correo": usuario.correo,
-
         # ID del rol del usuario, utilizado por el decorador rol_requerido
         # para verificar permisos de acceso a rutas protegidas
         "idRol": usuario.idRol,
-
         # Fecha y hora de expiracion del token: 12 horas desde su creacion
         # datetime.now(timezone.utc) obtiene la hora actual en formato UTC
         # timedelta(hours=12) suma 12 horas a la hora actual
-        "exp": datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=12),
-
+        "exp": datetime.datetime.now(datetime.timezone.utc)
+        + datetime.timedelta(hours=12),
         # Fecha y hora de emision del token (Issued At)
         # Permite saber cuando fue generado el token para auditoria
-        "iat": datetime.datetime.now(datetime.timezone.utc)
+        "iat": datetime.datetime.now(datetime.timezone.utc),
     }
 
     # Obtiene la clave secreta desde la configuracion de la aplicacion Flask
     # SECRET_KEY es utilizada para firmar y verificar la integridad del token
     # Si no existe SECRET_KEY en la config, usa una clave por defecto de desarrollo
-    secret = current_app.config.get("SECRET_KEY", "kimuka-jwt-secret-key-titan-sports-2026")
+    secret = current_app.config.get(
+        "SECRET_KEY", "kimuka-jwt-secret-key-titan-sports-2026"
+    )
 
     # Codifica el payload en un token JWT usando el algoritmo HMAC-SHA256 (HS256)
     # HS256 firma el token con la clave secreta, garantizando que no pudo ser alterado
@@ -87,7 +86,9 @@ def verificar_token(token):
     """
     # Obtiene la misma clave secreta utilizada para generar el token
     # Ambas funciones deben usar la misma clave para que la verificacion sea exitosa
-    secret = current_app.config.get("SECRET_KEY", "kimuka-jwt-secret-key-titan-sports-2026")
+    secret = current_app.config.get(
+        "SECRET_KEY", "kimuka-jwt-secret-key-titan-sports-2026"
+    )
 
     # Bloque try-except para manejar errores durante la decodificacion del token
     try:

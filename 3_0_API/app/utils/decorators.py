@@ -13,7 +13,7 @@ from functools import wraps
 
 # Importa request para acceder a los headers de la peticion HTTP entrante
 # Importa jsonify para construir respuestas JSON con el formato correcto de Flask
-from flask import request, jsonify
+from flask import jsonify, request
 
 # Importa la funcion verificar_token del modulo jwt_utils para validar tokens JWT
 from app.utils.jwt_utils import verificar_token
@@ -32,6 +32,7 @@ def token_requerido(f):
     Retorna:
         function: La funcion decorada que incluye la validacion del token.
     """
+
     # wraps preserva el __name__ y __doc__ de la funcion original para que
     # Flask registre correctamente las rutas en su mapa de URLs
     @wraps(f)
@@ -58,7 +59,10 @@ def token_requerido(f):
         # Si el payload es None, significa que el token es invalido o esta expirado
         if not payload:
             # Retorna un error 401 Unauthorized indicando que el token no es valido
-            return jsonify({"status": "error", "message": "Token invalido o expirado"}), 401
+            return (
+                jsonify({"status": "error", "message": "Token invalido o expirado"}),
+                401,
+            )
 
         # Almacena el payload decodificado del usuario en el objeto request
         # Esto permite que las funciones de las rutas accedan a los datos del usuario
@@ -86,6 +90,7 @@ def rol_requerido(*roles):
     Retorna:
         function: Un decorador que protege la ruta con autenticacion y autorizacion.
     """
+
     # El decorador exterior recibe los roles permitidos como argumentos variables
     # y retorna una funcion decoradora que sera aplicada a la funcion de la ruta
     def decorator(f):
@@ -100,7 +105,15 @@ def rol_requerido(*roles):
             if request.usuario.get("idRol") not in roles:
                 # Si el rol del usuario no esta en la lista de roles permitidos,
                 # retorna un error 403 Forbidden indicando que no tiene permisos
-                return jsonify({"status": "error", "message": "No tienes permisos para acceder a este recurso"}), 403
+                return (
+                    jsonify(
+                        {
+                            "status": "error",
+                            "message": "No tienes permisos para acceder a este recurso",
+                        }
+                    ),
+                    403,
+                )
 
             # Si el rol del usuario esta dentro de los roles permitidos,
             # ejecuta la funcion original de la ruta con todos sus argumentos

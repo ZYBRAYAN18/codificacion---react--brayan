@@ -16,4 +16,6 @@ metodo_pago_bp = Blueprint("metodo_pago", __name__)
 
 # Registrar la ruta GET /api/metodos-pago que lista todos los metodos de pago disponibles
 # Retorna la lista completa de metodos de pago registrados en el sistema
-metodo_pago_bp.add_url_rule("/api/metodos-pago", view_func=MetodoPagoController.listar_metodos, methods=["GET"])
+metodo_pago_bp.add_url_rule(
+    "/api/metodos-pago", view_func=MetodoPagoController.listar_metodos, methods=["GET"]
+)

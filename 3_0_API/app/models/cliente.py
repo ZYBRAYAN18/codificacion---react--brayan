@@ -10,6 +10,7 @@ PROPOSITO: Define el modelo de base de datos para la tabla 'cliente'. Representa
 # Se utiliza para definir columnas, relaciones y como clase base para los modelos
 from app.database.database import db
 
+
 # Define el modelo Cliente que hereda de db.Model, registrandolo como modelo de SQLAlchemy
 class Cliente(db.Model):
     # Nombre de la tabla en la base de datos donde se almacenan los registros de clientes
@@ -26,5 +27,5 @@ class Cliente(db.Model):
     telefono = db.Column(db.BigInteger)
 
     # Relacion con el modelo OrdenProduccion: permite acceder a todas las ordenes de este cliente
-    # back_populates="cliente" permite acceder desde OrdenProduccion al cliente que realizo el pedido
+    # back_populates="cliente" permite acceder desde OrdenProduccion al cliente del pedido
     ordenes = db.relationship("OrdenProduccion", back_populates="cliente")

@@ -6,10 +6,10 @@ PROPOSITO: Controlador de roles encargado de gestionar las operaciones
            Requiere autenticación válida (token JWT) para acceder a los endpoints.
 """
 
-# Importación de 'request' para acceder a los datos de la petición HTTP entrante
-from flask import request
 # Importación de 'jsonify' para construir respuestas HTTP en formato JSON
-from flask import jsonify
+# Importación de 'request' para acceder a los datos de la petición HTTP entrante
+from flask import jsonify, request
+
 # Importación del decorador de verificación de token JWT
 from app.utils.decorators import token_requerido
 
@@ -31,6 +31,7 @@ class RolController:
         try:
             # Importación diferida del servicio de roles para evitar dependencias circulares
             from app.services.rol_service import RolService
+
             # Obtener todos los roles registrados en la base de datos
             roles = RolService.listar_todos()
             # Construir lista de diccionarios con ID y nombre de cada rol
@@ -55,10 +56,19 @@ class RolController:
         try:
             # Importación diferida del servicio de roles
             from app.services.rol_service import RolService
+
             # Crear el rol con el nombre recibido del JSON
             rol = RolService.crear_rol(nombreRol=data.get("nombreRol"))
             # Retornar respuesta exitosa con los datos del rol creado (código 201)
-            return jsonify({"status": "success", "data": {"idRol": rol.idRol, "nombreRol": rol.nombreRol}}), 201
+            return (
+                jsonify(
+                    {
+                        "status": "success",
+                        "data": {"idRol": rol.idRol, "nombreRol": rol.nombreRol},
+                    }
+                ),
+                201,
+            )
         except Exception as e:
             # Capturar excepciones y retornar error 400 (solicitud incorrecta)
             return jsonify({"status": "error", "message": str(e)}), 400

@@ -12,9 +12,8 @@ PROPOSITO: Controlador del modulo de reportes del sistema Kimuka. Expone los
 """
 
 import re
-from flask import request
-from flask import jsonify
-from flask import send_file
+
+from flask import jsonify, request, send_file
 
 from app.utils.decorators import rol_requerido
 from app.utils.generador_excel import crear_excel_reporte, nombre_archivo_excel
@@ -28,9 +27,18 @@ class ReporteController:
     ESTADOS_TRABAJOS = {"pendiente", "en proceso", "completada"}
     ESTADOS_PRODUCCION = {"✔", "..", "✖", "entregado", "en proceso", "cancelado"}
     NOMBRES_MESES = {
-        "01": "Enero", "02": "Febrero", "03": "Marzo", "04": "Abril",
-        "05": "Mayo", "06": "Junio", "07": "Julio", "08": "Agosto",
-        "09": "Septiembre", "10": "Octubre", "11": "Noviembre", "12": "Diciembre"
+        "01": "Enero",
+        "02": "Febrero",
+        "03": "Marzo",
+        "04": "Abril",
+        "05": "Mayo",
+        "06": "Junio",
+        "07": "Julio",
+        "08": "Agosto",
+        "09": "Septiembre",
+        "10": "Octubre",
+        "11": "Noviembre",
+        "12": "Diciembre",
     }
 
     # ------------------------------------------------------------------
@@ -42,6 +50,7 @@ class ReporteController:
         if not valor or valor.lower() == "todos":
             return None
         from app.services.reporte_service import ReporteService
+
         if not ReporteService.existe_categoria(valor):
             raise ValueError("La categoria indicada no existe.")
         return valor
@@ -51,6 +60,7 @@ class ReporteController:
         if not valor or valor.lower() == "todos":
             return None
         from app.services.reporte_service import ReporteService
+
         if not ReporteService.existe_usuario(valor):
             raise ValueError("El empleado indicado no existe.")
         return valor
@@ -128,7 +138,8 @@ class ReporteController:
     @staticmethod
     def _usuario_autenticado():
         from app.models import Usuario
-        usuario_dict = getattr(request, 'usuario', {}) or {}
+
+        usuario_dict = getattr(request, "usuario", {}) or {}
         usuario_id = usuario_dict.get("idUsuario")
         usuario = Usuario.query.get(usuario_id) if usuario_id else None
         if usuario:
@@ -153,33 +164,48 @@ class ReporteController:
     @staticmethod
     @rol_requerido("ROL-001")
     def listar_materias_primas():
-        filtros, error = ReporteController._leer_filtros({
-            "categoria": ReporteController._validar_categoria,
-        })
+        filtros, error = ReporteController._leer_filtros(
+            {
+                "categoria": ReporteController._validar_categoria,
+            }
+        )
         if error:
             return jsonify({"status": "error", "message": error}), 400
         try:
             from app.services.reporte_service import ReporteService
-            data = ReporteService.obtener_materias_primas(filtro_categoria=filtros["categoria"])
-            return jsonify({
-                "status": "success",
-                "data": data,
-                "filtros": {k: v for k, v in filtros.items() if v}
-            }), 200
+
+            data = ReporteService.obtener_materias_primas(
+                filtro_categoria=filtros["categoria"]
+            )
+            return (
+                jsonify(
+                    {
+                        "status": "success",
+                        "data": data,
+                        "filtros": {k: v for k, v in filtros.items() if v},
+                    }
+                ),
+                200,
+            )
         except Exception as e:
             return jsonify({"status": "error", "message": str(e)}), 500
 
     @staticmethod
     @rol_requerido("ROL-001")
     def exportar_materias_primas():
-        filtros, error = ReporteController._leer_filtros({
-            "categoria": ReporteController._validar_categoria,
-        })
+        filtros, error = ReporteController._leer_filtros(
+            {
+                "categoria": ReporteController._validar_categoria,
+            }
+        )
         if error:
             return jsonify({"status": "error", "message": error}), 400
         try:
             from app.services.reporte_service import ReporteService
-            data = ReporteService.obtener_materias_primas(filtro_categoria=filtros["categoria"])
+
+            data = ReporteService.obtener_materias_primas(
+                filtro_categoria=filtros["categoria"]
+            )
 
             total_stock = sum(i["cantidad"] or 0 for i in data)
             sin_stock = sum(1 for i in data if not i["cantidad"])
@@ -190,19 +216,28 @@ class ReporteController:
                     i["nombreCategoria"],
                     i["nombreUnidad"],
                     i["cantidad"],
-                    "Disponible" if (i["cantidad"] or 0) > 0 else "Sin stock"
-                ] for i in data
+                    "Disponible" if (i["cantidad"] or 0) > 0 else "Sin stock",
+                ]
+                for i in data
             ]
 
-            secciones = [{
-                "hoja": "Inventario",
-                "titulo": "Inventario de Materias Primas",
-                "encabezados": ["Material", "Categoria", "Unidad", "Stock", "Estado"],
-                "filas": filas,
-                "ancho_columnas": [38, 22, 16, 12, 14],
-                "formatos": {4: "#,##0.00"},
-                "totales": ["TOTALES", None, None, total_stock, None],
-            }]
+            secciones = [
+                {
+                    "hoja": "Inventario",
+                    "titulo": "Inventario de Materias Primas",
+                    "encabezados": [
+                        "Material",
+                        "Categoria",
+                        "Unidad",
+                        "Stock",
+                        "Estado",
+                    ],
+                    "filas": filas,
+                    "ancho_columnas": [38, 22, 16, 12, 14],
+                    "formatos": {4: "#,##0.00"},
+                    "totales": ["TOTALES", None, None, total_stock, None],
+                }
+            ]
 
             buffer = crear_excel_reporte(
                 nombre_reporte="Reporte de Materias Primas",
@@ -231,41 +266,52 @@ class ReporteController:
     @staticmethod
     @rol_requerido("ROL-001")
     def listar_horas():
-        filtros, error = ReporteController._leer_filtros({
-            "empleado": ReporteController._validar_empleado,
-            "mes": ReporteController._validar_mes,
-            "anio": ReporteController._validar_anio,
-        })
+        filtros, error = ReporteController._leer_filtros(
+            {
+                "empleado": ReporteController._validar_empleado,
+                "mes": ReporteController._validar_mes,
+                "anio": ReporteController._validar_anio,
+            }
+        )
         if error:
             return jsonify({"status": "error", "message": error}), 400
         try:
             from app.services.reporte_service import ReporteService
+
             data = ReporteService.obtener_jornadas(
                 es_admin=True,
                 filtro_empleado=filtros["empleado"],
                 filtro_mes=filtros["mes"],
                 filtro_anio=filtros["anio"],
             )
-            return jsonify({
-                "status": "success",
-                "data": data,
-                "filtros": {k: v for k, v in filtros.items() if v}
-            }), 200
+            return (
+                jsonify(
+                    {
+                        "status": "success",
+                        "data": data,
+                        "filtros": {k: v for k, v in filtros.items() if v},
+                    }
+                ),
+                200,
+            )
         except Exception as e:
             return jsonify({"status": "error", "message": str(e)}), 500
 
     @staticmethod
     @rol_requerido("ROL-001")
     def exportar_horas():
-        filtros, error = ReporteController._leer_filtros({
-            "empleado": ReporteController._validar_empleado,
-            "mes": ReporteController._validar_mes,
-            "anio": ReporteController._validar_anio,
-        })
+        filtros, error = ReporteController._leer_filtros(
+            {
+                "empleado": ReporteController._validar_empleado,
+                "mes": ReporteController._validar_mes,
+                "anio": ReporteController._validar_anio,
+            }
+        )
         if error:
             return jsonify({"status": "error", "message": error}), 400
         try:
             from app.services.reporte_service import ReporteService
+
             data = ReporteService.obtener_jornadas(
                 es_admin=True,
                 filtro_empleado=filtros["empleado"],
@@ -286,18 +332,28 @@ class ReporteController:
                     (j["hFin"] or "")[:5] or "---",
                     j["horas"],
                     "En curso" if not j["hFin"] else "Completada",
-                ] for j in data
+                ]
+                for j in data
             ]
 
-            secciones = [{
-                "hoja": "Jornadas",
-                "titulo": "Detalle de Jornadas Laborales",
-                "encabezados": ["Empleado", "Fecha", "Entrada", "Salida", "Horas", "Estado"],
-                "filas": filas,
-                "ancho_columnas": [30, 14, 10, 10, 10, 12],
-                "formatos": {2: "DD/MM/YYYY", 5: "0.00"},
-                "totales": ["TOTALES", None, None, None, total_horas, None],
-            }]
+            secciones = [
+                {
+                    "hoja": "Jornadas",
+                    "titulo": "Detalle de Jornadas Laborales",
+                    "encabezados": [
+                        "Empleado",
+                        "Fecha",
+                        "Entrada",
+                        "Salida",
+                        "Horas",
+                        "Estado",
+                    ],
+                    "filas": filas,
+                    "ancho_columnas": [30, 14, 10, 10, 10, 12],
+                    "formatos": {2: "DD/MM/YYYY", 5: "0.00"},
+                    "totales": ["TOTALES", None, None, None, total_horas, None],
+                }
+            ]
 
             buffer = crear_excel_reporte(
                 nombre_reporte="Reporte de Horas Trabajadas",
@@ -327,16 +383,19 @@ class ReporteController:
     @staticmethod
     @rol_requerido("ROL-001")
     def listar_trabajos():
-        filtros, error = ReporteController._leer_filtros({
-            "empleado": ReporteController._validar_empleado,
-            "mes": ReporteController._validar_mes,
-            "anio": ReporteController._validar_anio,
-            "estado": ReporteController._validar_estado_trabajos,
-        })
+        filtros, error = ReporteController._leer_filtros(
+            {
+                "empleado": ReporteController._validar_empleado,
+                "mes": ReporteController._validar_mes,
+                "anio": ReporteController._validar_anio,
+                "estado": ReporteController._validar_estado_trabajos,
+            }
+        )
         if error:
             return jsonify({"status": "error", "message": error}), 400
         try:
             from app.services.reporte_service import ReporteService
+
             asignaciones = ReporteService.obtener_asignaciones(
                 filtro_empleado=filtros["empleado"],
                 filtro_mes=filtros["mes"],
@@ -347,39 +406,49 @@ class ReporteController:
             empleados = ReporteService.ranking_empleados(asignaciones)
 
             total_asignaciones = len(asignaciones)
-            completadas = sum(1 for a in asignaciones if a.get("estado") == "Completada")
+            completadas = sum(
+                1 for a in asignaciones if a.get("estado") == "Completada"
+            )
             en_proceso = sum(1 for a in asignaciones if a.get("estado") == "En proceso")
             pendientes = sum(1 for a in asignaciones if a.get("estado") == "Pendiente")
 
-            return jsonify({
-                "status": "success",
-                "data": {
-                    "asignaciones": asignaciones,
-                    "rankingMateriales": materiales,
-                    "rankingEmpleados": empleados,
-                    "total": total_asignaciones,
-                    "completadas": completadas,
-                    "enProceso": en_proceso,
-                    "pendientes": pendientes,
-                },
-                "filtros": {k: v for k, v in filtros.items() if v}
-            }), 200
+            return (
+                jsonify(
+                    {
+                        "status": "success",
+                        "data": {
+                            "asignaciones": asignaciones,
+                            "rankingMateriales": materiales,
+                            "rankingEmpleados": empleados,
+                            "total": total_asignaciones,
+                            "completadas": completadas,
+                            "enProceso": en_proceso,
+                            "pendientes": pendientes,
+                        },
+                        "filtros": {k: v for k, v in filtros.items() if v},
+                    }
+                ),
+                200,
+            )
         except Exception as e:
             return jsonify({"status": "error", "message": str(e)}), 500
 
     @staticmethod
     @rol_requerido("ROL-001")
     def exportar_trabajos():
-        filtros, error = ReporteController._leer_filtros({
-            "empleado": ReporteController._validar_empleado,
-            "mes": ReporteController._validar_mes,
-            "anio": ReporteController._validar_anio,
-            "estado": ReporteController._validar_estado_trabajos,
-        })
+        filtros, error = ReporteController._leer_filtros(
+            {
+                "empleado": ReporteController._validar_empleado,
+                "mes": ReporteController._validar_mes,
+                "anio": ReporteController._validar_anio,
+                "estado": ReporteController._validar_estado_trabajos,
+            }
+        )
         if error:
             return jsonify({"status": "error", "message": error}), 400
         try:
             from app.services.reporte_service import ReporteService
+
             asignaciones = ReporteService.obtener_asignaciones(
                 filtro_empleado=filtros["empleado"],
                 filtro_mes=filtros["mes"],
@@ -390,7 +459,9 @@ class ReporteController:
             empleados = ReporteService.ranking_empleados(asignaciones)
 
             total_asignaciones = len(asignaciones)
-            completadas = sum(1 for a in asignaciones if a.get("estado") == "Completada")
+            completadas = sum(
+                1 for a in asignaciones if a.get("estado") == "Completada"
+            )
             en_proceso = sum(1 for a in asignaciones if a.get("estado") == "En proceso")
             pendientes = sum(1 for a in asignaciones if a.get("estado") == "Pendiente")
 
@@ -449,44 +520,55 @@ class ReporteController:
     @staticmethod
     @rol_requerido("ROL-001")
     def listar_produccion():
-        filtros, error = ReporteController._leer_filtros({
-            "cliente": lambda v: v or None,
-            "mes": ReporteController._validar_mes,
-            "anio": ReporteController._validar_anio,
-            "estado": ReporteController._validar_estado_produccion,
-        })
+        filtros, error = ReporteController._leer_filtros(
+            {
+                "cliente": lambda v: v or None,
+                "mes": ReporteController._validar_mes,
+                "anio": ReporteController._validar_anio,
+                "estado": ReporteController._validar_estado_produccion,
+            }
+        )
         if error:
             return jsonify({"status": "error", "message": error}), 400
         try:
             from app.services.reporte_service import ReporteService
+
             data = ReporteService.obtener_ordenes(
                 filtro_cliente=filtros["cliente"],
                 filtro_mes=filtros["mes"],
                 filtro_anio=filtros["anio"],
                 filtro_estado=filtros["estado"],
             )
-            return jsonify({
-                "status": "success",
-                "data": data,
-                "productos": ReporteService.ranking_productos(data),
-                "filtros": {k: v for k, v in filtros.items() if v}
-            }), 200
+            return (
+                jsonify(
+                    {
+                        "status": "success",
+                        "data": data,
+                        "productos": ReporteService.ranking_productos(data),
+                        "filtros": {k: v for k, v in filtros.items() if v},
+                    }
+                ),
+                200,
+            )
         except Exception as e:
             return jsonify({"status": "error", "message": str(e)}), 500
 
     @staticmethod
     @rol_requerido("ROL-001")
     def exportar_produccion():
-        filtros, error = ReporteController._leer_filtros({
-            "cliente": lambda v: v or None,
-            "mes": ReporteController._validar_mes,
-            "anio": ReporteController._validar_anio,
-            "estado": ReporteController._validar_estado_produccion,
-        })
+        filtros, error = ReporteController._leer_filtros(
+            {
+                "cliente": lambda v: v or None,
+                "mes": ReporteController._validar_mes,
+                "anio": ReporteController._validar_anio,
+                "estado": ReporteController._validar_estado_produccion,
+            }
+        )
         if error:
             return jsonify({"status": "error", "message": error}), 400
         try:
             from app.services.reporte_service import ReporteService
+
             data = ReporteService.obtener_ordenes(
                 filtro_cliente=filtros["cliente"],
                 filtro_mes=filtros["mes"],
@@ -497,10 +579,25 @@ class ReporteController:
 
             total_ordenes = len(data)
             total_unidades = sum(o["unidades"] for o in data)
-            entregadas = sum(1 for o in data if o["estadoProd"] == "✔" or str(o["estadoProd"]).lower() == "entregado")
-            en_proceso = sum(1 for o in data if o["estadoProd"] == ".." or str(o["estadoProd"]).lower() == "en proceso")
-            canceladas = sum(1 for o in data if o["estadoProd"] == "✖" or str(o["estadoProd"]).lower() == "cancelado")
-            total_clientes = len({o["nombreCliente"] for o in data if o["nombreCliente"]})
+            entregadas = sum(
+                1
+                for o in data
+                if o["estadoProd"] == "✔" or str(o["estadoProd"]).lower() == "entregado"
+            )
+            en_proceso = sum(
+                1
+                for o in data
+                if o["estadoProd"] == ".."
+                or str(o["estadoProd"]).lower() == "en proceso"
+            )
+            canceladas = sum(
+                1
+                for o in data
+                if o["estadoProd"] == "✖" or str(o["estadoProd"]).lower() == "cancelado"
+            )
+            total_clientes = len(
+                {o["nombreCliente"] for o in data if o["nombreCliente"]}
+            )
 
             filas_ordenes = [
                 [
@@ -510,7 +607,8 @@ class ReporteController:
                     ReporteController._nombre_estado_produccion(o["estadoProd"]),
                     len(o["detalles"]),
                     o["unidades"],
-                ] for o in data
+                ]
+                for o in data
             ]
             filas_productos = [
                 [idx, p["nombre"], p["unidades"], p["ordenes"]]
@@ -521,7 +619,14 @@ class ReporteController:
                 {
                     "hoja": "Ordenes",
                     "titulo": "Detalle de Ordenes de Produccion",
-                    "encabezados": ["ID Orden", "Cliente", "Fecha Pedido", "Estado", "N° Productos", "Unidades"],
+                    "encabezados": [
+                        "ID Orden",
+                        "Cliente",
+                        "Fecha Pedido",
+                        "Estado",
+                        "N° Productos",
+                        "Unidades",
+                    ],
                     "filas": filas_ordenes,
                     "ancho_columnas": [12, 30, 14, 14, 14, 12],
                     "formatos": {3: "DD/MM/YYYY", 6: "#,##0"},

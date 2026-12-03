@@ -12,19 +12,21 @@ import datetime
 
 import jwt
 
-from app.database.database import db, bcrypt
+from app.database.database import bcrypt, db
 from app.models import EstadoUsuario, Rol, Usuario
 from app.utils.jwt_utils import generar_token
 
 
 def _preparar_datos_base():
     """Crea roles, estados y los usuarios admin y empleado para las pruebas."""
-    db.session.add_all([
-        Rol(idRol="ROL-001", nombreRol="ADMIN"),
-        Rol(idRol="ROL-002", nombreRol="EMPLEADO"),
-        EstadoUsuario(idEstado="EST-001", nombreEstado="ACTIVO"),
-        EstadoUsuario(idEstado="EST-002", nombreEstado="INACTIVO"),
-    ])
+    db.session.add_all(
+        [
+            Rol(idRol="ROL-001", nombreRol="ADMIN"),
+            Rol(idRol="ROL-002", nombreRol="EMPLEADO"),
+            EstadoUsuario(idEstado="EST-001", nombreEstado="ACTIVO"),
+            EstadoUsuario(idEstado="EST-002", nombreEstado="INACTIVO"),
+        ]
+    )
 
     admin = Usuario(
         idUsuario="USR-001",
@@ -136,7 +138,8 @@ def test_ruta_protegida_token_expirado_retorna_401(app, client):
         "idUsuario": admin.idUsuario,
         "correo": admin.correo,
         "idRol": admin.idRol,
-        "exp": datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=1),
+        "exp": datetime.datetime.now(datetime.timezone.utc)
+        - datetime.timedelta(hours=1),
     }
     token = jwt.encode(payload, app.config["SECRET_KEY"], algorithm="HS256")
     headers = {"Authorization": f"Bearer {token}"}

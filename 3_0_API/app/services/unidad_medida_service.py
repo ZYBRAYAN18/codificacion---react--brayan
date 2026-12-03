@@ -23,7 +23,7 @@ class UnidadMedidaService:
     def listar_todas():
         """
         Metodo estatico que obtiene todas las unidades de medida registradas en el sistema.
-        
+
         Returns:
             list: Lista de todos los objetos UnidadMedida existentes en la base de datos.
         """
@@ -35,10 +35,10 @@ class UnidadMedidaService:
         """
         Metodo estatico que registra una nueva unidad de medida en el sistema.
         Genera automaticamente un ID unico con prefijo "MED".
-        
+
         Args:
             nombreUnidad (str): Nombre de la unidad de medida (ej: kg, l, m, und).
-        
+
         Returns:
             UnidadMedida: Objeto de la unidad de medida recien creada con su ID asignado.
         """

@@ -1,4 +1,5 @@
 from datetime import date, datetime
+
 from app.utils.generador_excel import _coercion_fecha
 
 

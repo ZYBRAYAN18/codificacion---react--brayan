@@ -12,6 +12,7 @@ PROPOSITO: Define el modelo de base de datos para la tabla 'estado_usuario'. Rep
 # Se utiliza para definir columnas, relaciones y como clase base para los modelos
 from app.database.database import db
 
+
 # Define el modelo EstadoUsuario que hereda de db.Model, registrandolo como modelo de SQLAlchemy
 class EstadoUsuario(db.Model):
     # Nombre de la tabla en la base de datos donde se almacenan los estados de usuario

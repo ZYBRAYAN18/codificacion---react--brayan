@@ -21,8 +21,11 @@ __pycache__/
 
 # Covertura de tests
 .coverage
+coverage.xml
+*-results.xml
 htmlcov/
 .pytest_cache/
+temp_mig.db
 
 # Archivos de base de datos locales
 *.db

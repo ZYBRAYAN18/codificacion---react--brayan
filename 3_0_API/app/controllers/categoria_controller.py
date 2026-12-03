@@ -8,6 +8,7 @@ PROPOSITO: Controlador de categorías encargado de gestionar las operaciones
 
 # Importación de 'jsonify' para construir respuestas HTTP en formato JSON
 from flask import jsonify
+
 # Importación del decorador de verificación de token JWT
 from app.utils.decorators import token_requerido
 
@@ -29,10 +30,14 @@ class CategoriaController:
         try:
             # Importación diferida del servicio de categorías para evitar dependencias circulares
             from app.services.categoria_service import CategoriaService
+
             # Obtener todas las categorías registradas en la base de datos
             cats = CategoriaService.listar_todas()
             # Construir lista de diccionarios con ID y nombre de cada categoría
-            data = [{"idCategoria": c.idCategoria, "nombreCategoria": c.nombreCategoria} for c in cats]
+            data = [
+                {"idCategoria": c.idCategoria, "nombreCategoria": c.nombreCategoria}
+                for c in cats
+            ]
             # Retornar respuesta exitosa con la lista de categorías
             return jsonify({"status": "success", "data": data}), 200
         except Exception as e:

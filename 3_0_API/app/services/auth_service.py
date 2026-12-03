@@ -6,7 +6,7 @@ PROPOSITO: Servicio de autenticacion que gestiona el inicio de sesion y recupera
 """
 
 # Importacion de la instancia de base de datos y el generador de hashes de contrasenas
-from app.database.database import db, bcrypt
+from app.database.database import bcrypt
 
 # Importacion del modelo de usuario para realizar consultas a la tabla de usuarios
 from app.models import Usuario
@@ -19,11 +19,11 @@ class AuthService:
     def login(correo, password):
         """
         Metodo estatico que valida las credenciales de un usuario.
-        
+
         Args:
             correo (str): Correo electronico del usuario que intenta iniciar sesion.
             password (str): Contrasena en texto plano que se verificara contra el hash almacenado.
-        
+
         Returns:
             Usuario: Objeto usuario si las credenciales son correctas.
             None: Si el correo no existe o la contrasena es incorrecta.
@@ -53,10 +53,10 @@ class AuthService:
         Metodo estatico que verifica si existe un usuario con el correo proporcionado.
         Se utiliza en el flujo de recuperacion de contrasena para confirmar que
         la cuenta existe antes de enviar instrucciones de recuperacion.
-        
+
         Args:
             correo (str): Correo electronico del usuario cuya cuenta se desea recuperar.
-        
+
         Returns:
             bool: True si existe un usuario con ese correo, False de lo contrario.
         """

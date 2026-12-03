@@ -17,8 +17,12 @@ cliente_bp = Blueprint("cliente", __name__)
 
 # Registrar la ruta GET /api/clientes que lista todos los clientes registrados
 # Retorna la lista completa de clientes del sistema
-cliente_bp.add_url_rule("/api/clientes", view_func=ClienteController.listar_clientes, methods=["GET"])
+cliente_bp.add_url_rule(
+    "/api/clientes", view_func=ClienteController.listar_clientes, methods=["GET"]
+)
 
 # Registrar la ruta POST /api/clientes que permite crear un nuevo cliente
 # Recibe el nombre del cliente y opcionalmente su telefono en el cuerpo de la peticion
-cliente_bp.add_url_rule("/api/clientes", view_func=ClienteController.crear_cliente, methods=["POST"])
+cliente_bp.add_url_rule(
+    "/api/clientes", view_func=ClienteController.crear_cliente, methods=["POST"]
+)

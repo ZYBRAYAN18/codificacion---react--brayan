@@ -7,17 +7,17 @@ PROPOSITO: Servicio de gestion de jornadas laborales de los empleados.
 """
 
 # Importacion de clases de fecha y tiempo para operaciones con fechas y horas
-from datetime import date, time, datetime, timedelta
+from datetime import date, datetime, timedelta
 
 # Importacion de la instancia de base de datos para operaciones de persistencia
 from app.database.database import db
 
 # Importacion de los modelos de jornada laboral y usuario
-from app.models import JornadaLaboral, Usuario
+from app.models import JornadaLaboral
+from app.utils.fechas import parsear_fecha, parsear_hora
 
 # Importacion de la funcion utilitaria para generar identificadores unicos
 from app.utils.generar_id import generar_id
-from app.utils.fechas import parsear_fecha, parsear_hora
 
 # Tarifa por hora de trabajo utilizada para calcular el pago a empleados
 TARIFA_POR_HORA = 15000
@@ -30,7 +30,7 @@ class JornadaService:
     def listar_todas():
         """
         Metodo estatico que obtiene todas las jornadas laborales registradas.
-        
+
         Returns:
             list: Lista de todas las jornadas ordenadas por fecha de forma descendente.
         """
@@ -41,10 +41,10 @@ class JornadaService:
     def obtener_por_id(idJornada):
         """
         Metodo estatico que busca una jornada por su identificador unico.
-        
+
         Args:
             idJornada (str): Identificador de la jornada a buscar.
-        
+
         Returns:
             JornadaLaboral: Objeto jornada si se encuentra, None si no existe.
         """
@@ -55,27 +55,31 @@ class JornadaService:
     def listar_por_empleado(idUsuario_Empleado):
         """
         Metodo estatico que obtiene todas las jornadas de un empleado especifico.
-        
+
         Args:
             idUsuario_Empleado (str): Identificador del empleado cuyas jornadas se desean consultar.
-        
+
         Returns:
             list: Lista de jornadas del empleado, ordenadas por fecha descendente.
         """
         # Filtrar jornadas por el ID del empleado y ordenar por fecha descendente
-        return JornadaLaboral.query.filter_by(idUsuario_Empleado=idUsuario_Empleado).order_by(JornadaLaboral.fecha.desc()).all()
+        return (
+            JornadaLaboral.query.filter_by(idUsuario_Empleado=idUsuario_Empleado)
+            .order_by(JornadaLaboral.fecha.desc())
+            .all()
+        )
 
     @staticmethod
     def iniciar_jornada(idUsuario_Empleado, fecha=None, hInicio=None):
         """
         Metodo estatico que inicia una nueva jornada laboral para un empleado.
         Utiliza la fecha y hora actual del sistema si no se proporcionan valores.
-        
+
         Args:
             idUsuario_Empleado (str): Identificador del empleado que inicia la jornada.
             fecha (date, optional): Fecha de la jornada. Si es None, usa la fecha actual.
             hInicio (time, optional): Hora de inicio. Si es None, usa la hora actual.
-        
+
         Returns:
             JornadaLaboral: Objeto de la jornada recien iniciada.
         """
@@ -84,13 +88,15 @@ class JornadaService:
 
         # Crear la instancia de la nueva jornada con los datos proporcionados o valores por defecto
         fecha_obj = parsear_fecha(fecha) or date.today()
-        hora_inicio_obj = parsear_hora(hInicio) or datetime.now().time().replace(microsecond=0)
+        hora_inicio_obj = parsear_hora(hInicio) or datetime.now().time().replace(
+            microsecond=0
+        )
 
         jornada = JornadaLaboral(
-            idJornada=nuevo_id,                # ID unico generado automaticamente
+            idJornada=nuevo_id,  # ID unico generado automaticamente
             idUsuario_Empleado=idUsuario_Empleado,  # Empleado que inicia la jornada
-            fecha=fecha_obj,                   # Fecha proporcionada o fecha actual
-            hInicio=hora_inicio_obj            # Hora proporcionada o hora actual sin microsegundos
+            fecha=fecha_obj,  # Fecha proporcionada o fecha actual
+            hInicio=hora_inicio_obj,  # Hora proporcionada o hora actual sin microsegundos
         )
 
         # Agregar la nueva jornada a la sesion de la base de datos
@@ -107,11 +113,11 @@ class JornadaService:
         """
         Metodo estatico que finaliza una jornada laboral estableciendo la hora de fin.
         Utiliza la hora actual del sistema si no se proporciona una hora de finalizacion.
-        
+
         Args:
             idJornada (str): Identificador de la jornada a finalizar.
             hFin (time, optional): Hora de finalizacion. Si es None, usa la hora actual.
-        
+
         Returns:
             JornadaLaboral: Objeto jornada finalizada si se encontro, None si no existe.
         """
@@ -123,7 +129,9 @@ class JornadaService:
             return None
 
         # Establecer la hora de fin con el valor proporcionado o la hora actual
-        jornada.hFin = parsear_hora(hFin) or datetime.now().time().replace(microsecond=0)
+        jornada.hFin = parsear_hora(hFin) or datetime.now().time().replace(
+            microsecond=0
+        )
 
         # Confirmar los cambios en la base de datos
         db.session.commit()
@@ -136,39 +144,43 @@ class JornadaService:
         """
         Metodo estatico que crea una jornada laboral completa con inicio y fin.
         Verifica que el empleado no tenga otra jornada activa antes de crear una nueva.
-        
+
         Args:
             idUsuario_Empleado (str): Identificador del empleado.
             fecha (date): Fecha de la jornada laboral.
             hInicio (time): Hora de inicio de la jornada.
             hFin (time, optional): Hora de finalizacion de la jornada. Si es None, queda abierta.
-        
+
         Returns:
             JornadaLaboral: Objeto de la jornada recien creada.
-        
+
         Raises:
             ValueError: Si el empleado ya tiene una jornada activa sin finalizar.
         """
         # Verificar si el empleado tiene alguna jornada activa (sin hora de fin)
         activa = JornadaLaboral.query.filter_by(
             idUsuario_Empleado=idUsuario_Empleado,
-            hFin=None  # Filtrar jornadas donde la hora de fin es nula (activas)
+            hFin=None,  # Filtrar jornadas donde la hora de fin es nula (activas)
         ).first()
 
         # Si existe una jornada activa, no permitir crear otra
         if activa:
-            raise ValueError("El empleado ya tiene una jornada activa sin finalizar. Debe cerrarla primero.")
+            raise ValueError(
+                "El empleado ya tiene una jornada activa sin finalizar. Debe cerrarla primero."
+            )
 
         # Generar un nuevo ID unico con prefijo "JOR" para la jornada
         nuevo_id = generar_id("JOR", JornadaLaboral, "idJornada")
 
         # Crear la instancia de la nueva jornada con todos los datos proporcionados
         jornada = JornadaLaboral(
-            idJornada=nuevo_id,                # ID unico generado automaticamente
+            idJornada=nuevo_id,  # ID unico generado automaticamente
             idUsuario_Empleado=idUsuario_Empleado,  # Empleado asociado a la jornada
-            fecha=parsear_fecha(fecha),        # Fecha de la jornada
-            hInicio=parsear_hora(hInicio),     # Hora de inicio
-            hFin=parsear_hora(hFin)            # Hora de fin (puede ser None si la jornada esta abierta)
+            fecha=parsear_fecha(fecha),  # Fecha de la jornada
+            hInicio=parsear_hora(hInicio),  # Hora de inicio
+            hFin=parsear_hora(
+                hFin
+            ),  # Hora de fin (puede ser None si la jornada esta abierta)
         )
 
         # Agregar la nueva jornada a la sesion de la base de datos
@@ -185,10 +197,10 @@ class JornadaService:
         """
         Metodo estatico que calcula el total de horas trabajadas y el pago correspondiente
         para un empleado, sumando todas sus jornadas finalizadas.
-        
+
         Args:
             idUsuario_Empleado (str): Identificador del empleado cuyo pago se va a calcular.
-        
+
         Returns:
             dict: Diccionario con el desglose del calculo que contiene:
                   - horasTotales (float): Total de horas trabajadas redondeadas a 2 decimales.
@@ -199,7 +211,7 @@ class JornadaService:
         # Consultar todas las jornadas finalizadas del empleado (con hora de fin no nula)
         jornadas = JornadaLaboral.query.filter(
             JornadaLaboral.idUsuario_Empleado == idUsuario_Empleado,
-            JornadaLaboral.hFin.isnot(None)  # Solo jornadas que ya fueron finalizadas
+            JornadaLaboral.hFin.isnot(None),  # Solo jornadas que ya fueron finalizadas
         ).all()
 
         # Inicializar acumulador de segundos totales trabajados
@@ -229,13 +241,12 @@ class JornadaService:
 
         # Retornar el desglose del calculo en un diccionario
         return {
-            "horasTotales": round(horas_totales, 2),    # Total de horas redondeadas
-            "pagoTotal": pago_total,                      # Monto total a pagar
-            "tarifaPorHora": TARIFA_POR_HORA,             # Tarifa por hora aplicada
-            "totalJornadas": len(jornadas)                # Numero de jornadas consideradas
+            "horasTotales": round(horas_totales, 2),  # Total de horas redondeadas
+            "pagoTotal": pago_total,  # Monto total a pagar
+            "tarifaPorHora": TARIFA_POR_HORA,  # Tarifa por hora aplicada
+            "totalJornadas": len(jornadas),  # Numero de jornadas consideradas
         }
-        
-        
+
     @staticmethod
     def listar_pendientes_pago(idUsuario_Empleado):
         """
@@ -244,10 +255,14 @@ class JornadaService:
         """
         from app.models import Pago
 
-        jornadas = JornadaLaboral.query.filter(
-            JornadaLaboral.idUsuario_Empleado == idUsuario_Empleado,
-            JornadaLaboral.hFin.isnot(None)
-        ).order_by(JornadaLaboral.fecha.desc()).all()
+        jornadas = (
+            JornadaLaboral.query.filter(
+                JornadaLaboral.idUsuario_Empleado == idUsuario_Empleado,
+                JornadaLaboral.hFin.isnot(None),
+            )
+            .order_by(JornadaLaboral.fecha.desc())
+            .all()
+        )
 
         pendientes = []
         for j in jornadas:
@@ -263,13 +278,15 @@ class JornadaService:
             horas = round((fin - inicio).total_seconds() / 3600, 2)
             pago_estimado = round(horas * TARIFA_POR_HORA, 2)
 
-            pendientes.append({
-                "idJornada": j.idJornada,
-                "fecha": str(j.fecha),
-                "hInicio": str(j.hInicio),
-                "hFin": str(j.hFin),
-                "horas": horas,
-                "pagoEstimado": pago_estimado
-            })
+            pendientes.append(
+                {
+                    "idJornada": j.idJornada,
+                    "fecha": str(j.fecha),
+                    "hInicio": str(j.hInicio),
+                    "hFin": str(j.hFin),
+                    "horas": horas,
+                    "pagoEstimado": pago_estimado,
+                }
+            )
 
         return pendientes

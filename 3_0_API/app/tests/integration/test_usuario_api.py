@@ -6,21 +6,21 @@ servicio -> base de datos, usando la configuracion de conftest.py
 (TestingConfig con SQLite en memoria).
 """
 
-import pytest
-
-from app.database.database import db, bcrypt
+from app.database.database import bcrypt, db
 from app.models import EstadoUsuario, Rol, Usuario
 from app.utils.jwt_utils import generar_token
 
 
 def _preparar_datos_base():
     """Crea roles, estados y usuarios base para las pruebas."""
-    db.session.add_all([
-        Rol(idRol="ROL-001", nombreRol="ADMIN"),
-        Rol(idRol="ROL-002", nombreRol="EMPLEADO"),
-        EstadoUsuario(idEstado="EST-001", nombreEstado="ACTIVO"),
-        EstadoUsuario(idEstado="EST-002", nombreEstado="INACTIVO"),
-    ])
+    db.session.add_all(
+        [
+            Rol(idRol="ROL-001", nombreRol="ADMIN"),
+            Rol(idRol="ROL-002", nombreRol="EMPLEADO"),
+            EstadoUsuario(idEstado="EST-001", nombreEstado="ACTIVO"),
+            EstadoUsuario(idEstado="EST-002", nombreEstado="INACTIVO"),
+        ]
+    )
 
     admin = Usuario(
         idUsuario="USR-001",
@@ -92,7 +92,6 @@ def test_crear_usuario_retorna_201_y_persiste(app, client):
     assert usuario.passwordHash != "Secreta123"
 
 
-
 def test_listar_usuarios_retorna_todos_los_registros(app, client):
     # Arrange
     admin = _preparar_datos_base()
@@ -120,5 +119,3 @@ def test_obtener_usuario_existente_retorna_datos(app, client):
     datos = respuesta.get_json()["data"]
     assert datos["idUsuario"] == "USR-002"
     assert datos["correo"] == "empleado@test.com"
-
-

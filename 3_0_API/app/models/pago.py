@@ -12,6 +12,7 @@ PROPOSITO: Define el modelo de base de datos para la tabla 'pago'. Representa lo
 # Se utiliza para definir columnas, relaciones y como clase base para los modelos
 from app.database.database import db
 
+
 # Define el modelo Pago que hereda de db.Model, registrandolo como modelo de SQLAlchemy
 class Pago(db.Model):
     # Nombre de la tabla en la base de datos donde se almacenan los registros de pagos
@@ -39,15 +40,17 @@ class Pago(db.Model):
     # Fecha en que se realizo el pago, almacenada como tipo Date (solo fecha, sin hora)
     fechaPago = db.Column(db.Date)
 
-    # Relacion con el modelo JornadaLaboral: accede a la jornada laboral por la que se realizo el pago
+    # Relacion con el modelo JornadaLaboral: accede a la jornada por la que se realizo el pago
     # back_populates="pagos" permite acceder desde JornadaLaboral a todos sus pagos asociados
     jornada = db.relationship("JornadaLaboral", back_populates="pagos")
 
     # Relacion con el modelo Usuario (como administrador): accede al admin que autorizo el pago
     # foreign_keys=[idUsuario_Admin] especifica que se usa esta columna como clave foranea
     # back_populates="pagos" permite acceder desde Usuario a los pagos que autorizo
-    admin_pago = db.relationship("Usuario", back_populates="pagos", foreign_keys=[idUsuario_Admin])
+    admin_pago = db.relationship(
+        "Usuario", back_populates="pagos", foreign_keys=[idUsuario_Admin]
+    )
 
     # Relacion con el modelo MetodoPago: accede al metodo de pago utilizado para este pago
-    # back_populates="pagos" permite acceder desde MetodoPago a todos los pagos realizados con ese metodo
+    # back_populates="pagos" accede desde MetodoPago a los pagos realizados con ese metodo
     metodo = db.relationship("MetodoPago", back_populates="pagos")

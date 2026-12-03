@@ -12,6 +12,7 @@
 # =============================================================================
 
 from werkzeug.middleware.proxy_fix import ProxyFix
+
 from app import create_app
 
 # Crear la instancia de la aplicacion usando la fabrica

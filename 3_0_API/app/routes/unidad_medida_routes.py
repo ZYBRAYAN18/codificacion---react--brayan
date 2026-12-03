@@ -18,4 +18,8 @@ unidad_medida_bp = Blueprint("unidad_medida", __name__)
 
 # Registrar la ruta GET /api/unidades-medida que lista todas las unidades de medida
 # Retorna la lista completa de unidades de medida registradas en el sistema
-unidad_medida_bp.add_url_rule("/api/unidades-medida", view_func=UnidadMedidaController.listar_unidades, methods=["GET"])
+unidad_medida_bp.add_url_rule(
+    "/api/unidades-medida",
+    view_func=UnidadMedidaController.listar_unidades,
+    methods=["GET"],
+)

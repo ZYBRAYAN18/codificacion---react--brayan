@@ -18,16 +18,28 @@ insumo_bp = Blueprint("insumo", __name__)
 
 # Registrar la ruta GET /api/insumos que lista todos los insumos del inventario
 # Retorna la lista completa de insumos ordenados alfabeticamente
-insumo_bp.add_url_rule("/api/insumos", view_func=InsumoController.listar_insumos, methods=["GET"])
+insumo_bp.add_url_rule(
+    "/api/insumos", view_func=InsumoController.listar_insumos, methods=["GET"]
+)
 
 # Registrar la ruta POST /api/insumos que permite crear un nuevo insumo en el inventario
 # Recibe nombre, categoria y unidad de medida en el cuerpo de la peticion
-insumo_bp.add_url_rule("/api/insumos", view_func=InsumoController.crear_insumo, methods=["POST"])
+insumo_bp.add_url_rule(
+    "/api/insumos", view_func=InsumoController.crear_insumo, methods=["POST"]
+)
 
 # Registrar la ruta PUT /api/insumos/<id> que actualiza los datos de un insumo existente
 # El ID del insumo se pasa como parametro en la URL
-insumo_bp.add_url_rule("/api/insumos/<string:idInsumo>", view_func=InsumoController.actualizar_insumo, methods=["PUT"])
+insumo_bp.add_url_rule(
+    "/api/insumos/<string:idInsumo>",
+    view_func=InsumoController.actualizar_insumo,
+    methods=["PUT"],
+)
 
 # Registrar la ruta DELETE /api/insumos/<id> que elimina un insumo del inventario
 # El ID del insumo a eliminar se pasa como parametro en la URL
-insumo_bp.add_url_rule("/api/insumos/<string:idInsumo>", view_func=InsumoController.eliminar_insumo, methods=["DELETE"])
+insumo_bp.add_url_rule(
+    "/api/insumos/<string:idInsumo>",
+    view_func=InsumoController.eliminar_insumo,
+    methods=["DELETE"],
+)

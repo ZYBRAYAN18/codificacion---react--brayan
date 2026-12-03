@@ -10,7 +10,7 @@ import pytest
 
 from app import create_app
 from app.config.settings import TestingConfig
-from app.database.database import db, bcrypt
+from app.database.database import bcrypt, db
 from app.models import EstadoUsuario, Rol, Usuario
 from app.utils.jwt_utils import generar_token
 
@@ -78,4 +78,6 @@ def admin(app):
 
 @pytest.fixture
 def empleado(app):
-    return _crear_usuario("USR-002", "Empleado", "empleado@test.com", "clave123", "ROL-002")
+    return _crear_usuario(
+        "USR-002", "Empleado", "empleado@test.com", "clave123", "ROL-002"
+    )

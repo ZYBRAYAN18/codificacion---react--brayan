@@ -11,6 +11,7 @@ PROPOSITO: Define el modelo de base de datos para la tabla 'categoria'. Represen
 # Se utiliza para definir columnas, relaciones y como clase base para los modelos
 from app.database.database import db
 
+
 # Define el modelo Categoria que hereda de db.Model, registrandolo como modelo de SQLAlchemy
 class Categoria(db.Model):
     # Nombre de la tabla en la base de datos donde se almacenan las categorias de insumos

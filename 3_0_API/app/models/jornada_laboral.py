@@ -11,6 +11,7 @@ PROPOSITO: Define el modelo de base de datos para la tabla 'jornada_laboral'. Re
 # Se utiliza para definir columnas, relaciones y como clase base para los modelos
 from app.database.database import db
 
+
 # Define el modelo JornadaLaboral que hereda de db.Model, registrandolo como modelo de SQLAlchemy
 class JornadaLaboral(db.Model):
     # Nombre de la tabla en la base de datos donde se almacenan las jornadas laborales
@@ -37,7 +38,9 @@ class JornadaLaboral(db.Model):
     # Relacion con el modelo Usuario (como empleado): accede al empleado que realizo esta jornada
     # foreign_keys=[idUsuario_Empleado] especifica que se usa esta columna como clave foranea
     # back_populates="jornadas" permite acceder desde Usuario a todas sus jornadas laborales
-    empleado = db.relationship("Usuario", back_populates="jornadas", foreign_keys=[idUsuario_Empleado])
+    empleado = db.relationship(
+        "Usuario", back_populates="jornadas", foreign_keys=[idUsuario_Empleado]
+    )
 
     # Relacion con el modelo Pago: permite acceder a todos los pagos asociados a esta jornada
     # Un empleado puede recibir uno o mas pagos por una misma jornada laboral
