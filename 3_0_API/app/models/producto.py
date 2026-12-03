@@ -11,6 +11,7 @@ PROPOSITO: Define el modelo de base de datos para la tabla 'producto'. Represent
 # Se utiliza para definir columnas, relaciones y como clase base para los modelos
 from app.database.database import db
 
+
 # Define el modelo Producto que hereda de db.Model, registrandolo como modelo de SQLAlchemy
 class Producto(db.Model):
     # Nombre de la tabla en la base de datos donde se almacenan los registros de productos
@@ -31,12 +32,12 @@ class Producto(db.Model):
     # Ejemplo: 'Rojo', 'Azul Marino', 'Negro'
     color = db.Column(db.String(50))
 
-    # Relacion con el modelo FichaTecnica: permite acceder a todas las fichas tecnicas de este producto
-    # La ficha tecnica define que insumos y en que cantidades se necesitan para fabricar el producto
+    # Relacion con FichaTecnica: permite acceder a todas las fichas tecnicas de este producto
+    # La ficha tecnica define que insumos y en que cantidades se necesitan para el producto
     # back_populates="producto" permite acceder desde FichaTecnica al producto asociado
     fichas_tecnicas = db.relationship("FichaTecnica", back_populates="producto")
 
-    # Relacion con el modelo DetalleOrden: permite acceder a todos los detalles de orden donde aparece este producto
-    # Cada detalle de orden indica en que orden de produccion se solicito este producto y en que cantidad
+    # Relacion con DetalleOrden: accede a los detalles de orden donde aparece este producto
+    # Cada detalle indica en que orden de produccion se solicito y en que cantidad
     # back_populates="producto" permite acceder desde DetalleOrden al producto referenciado
     detalles_orden = db.relationship("DetalleOrden", back_populates="producto")

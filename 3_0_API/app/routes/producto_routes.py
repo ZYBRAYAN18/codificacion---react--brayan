@@ -17,8 +17,12 @@ producto_bp = Blueprint("producto", __name__)
 
 # Registrar la ruta GET /api/productos que lista todos los productos del sistema
 # Retorna la lista completa de productos registrados en la base de datos
-producto_bp.add_url_rule("/api/productos", view_func=ProductoController.listar_productos, methods=["GET"])
+producto_bp.add_url_rule(
+    "/api/productos", view_func=ProductoController.listar_productos, methods=["GET"]
+)
 
 # Registrar la ruta POST /api/productos que permite crear un nuevo producto
 # Recibe nombre del producto y opcionalmente talla y color en el cuerpo de la peticion
-producto_bp.add_url_rule("/api/productos", view_func=ProductoController.crear_producto, methods=["POST"])
+producto_bp.add_url_rule(
+    "/api/productos", view_func=ProductoController.crear_producto, methods=["POST"]
+)

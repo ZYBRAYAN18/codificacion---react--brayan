@@ -12,6 +12,7 @@ PROPOSITO: Define el modelo de base de datos para la tabla 'detalle_orden'. Repr
 # Se utiliza para definir columnas, relaciones y como clase base para los modelos
 from app.database.database import db
 
+
 # Define el modelo DetalleOrden que hereda de db.Model, registrandolo como modelo de SQLAlchemy
 class DetalleOrden(db.Model):
     # Nombre de la tabla en la base de datos donde se almacenan los detalles de las ordenes
@@ -21,8 +22,10 @@ class DetalleOrden(db.Model):
     idDetalle = db.Column(db.String(10), primary_key=True)
 
     # Clave foranea que referencia a la orden de produccion en la tabla 'orden_produccion'
-    # ondelete="CASCADE" significa que si se elimina la orden, se eliminan sus detalles automaticamente
-    idOrden = db.Column(db.String(10), db.ForeignKey("orden_produccion.idOrden", ondelete="CASCADE"))
+    # ondelete="CASCADE": si se elimina la orden, se eliminan sus detalles automaticamente
+    idOrden = db.Column(
+        db.String(10), db.ForeignKey("orden_produccion.idOrden", ondelete="CASCADE")
+    )
 
     # Clave foranea que referencia al producto en la tabla 'producto'
     # Identifica que producto fue solicitado en este detalle de la orden
@@ -37,5 +40,5 @@ class DetalleOrden(db.Model):
     orden = db.relationship("OrdenProduccion", back_populates="detalles")
 
     # Relacion con el modelo Producto: accede al producto referenciado en este detalle
-    # back_populates="detalles_orden" permite acceder desde Producto a todos los detalles de orden donde aparece
+    # back_populates="detalles_orden" accede desde Producto a los detalles donde aparece
     producto = db.relationship("Producto", back_populates="detalles_orden")

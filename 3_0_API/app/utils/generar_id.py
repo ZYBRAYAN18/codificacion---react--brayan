@@ -35,13 +35,15 @@ def generar_id(prefijo, modelo, columna_pk):
     # Consulta la base de datos para obtener el ultimo registro de la tabla
     # order_by con .desc() ordena de mayor a menor por la columna PK
     # .first() retorna solo el primer resultado (el registro con el numero mas alto)
-    ultimo = db.session.query(modelo).order_by(modelo.__table__.c[columna_pk].desc()).first()
+    ultimo = (
+        db.session.query(modelo).order_by(modelo.__table__.c[columna_pk].desc()).first()
+    )
 
     # Verifica si existe algun registro previo en la tabla
     if ultimo:
         # Si ya existen registros, obtiene el valor de la PK del ultimo registro
         # getattr(ultimo, columna_pk) accede dinamicamente al atributo del modelo
-        # .split("-")[1] separa el ID por el guion y obtiene la parte numerica (ej: de "USU-003" obtiene "003")
+        # .split("-")[1] separa el ID por guion y toma la parte numerica (ej: "USU-003" -> "003")
         # int() convierte la cadena numerica a entero y se suma 1 para el siguiente ID
         num = int(getattr(ultimo, columna_pk).split("-")[1]) + 1
     else:

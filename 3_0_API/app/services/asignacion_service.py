@@ -26,7 +26,7 @@ class AsignacionService:
     def listar_todas():
         """
         Metodo estatico que obtiene todas las asignaciones registradas en el sistema.
-        
+
         Returns:
             list: Lista de todas las asignaciones ordenadas por fecha de creacion
                   de forma descendente (mas recientes primero).
@@ -38,24 +38,28 @@ class AsignacionService:
     def listar_por_empleado(idUsuario):
         """
         Metodo estatico que obtiene todas las asignaciones de un empleado especifico.
-        
+
         Args:
             idUsuario (str): Identificador del empleado cuyas asignaciones se desean consultar.
-        
+
         Returns:
             list: Lista de asignaciones del empleado, ordenadas por fecha descendente.
         """
         # Filtrar asignaciones por el ID del empleado y ordenar por fecha descendente
-        return Asignacion.query.filter_by(idUsuario_Empleado=idUsuario).order_by(Asignacion.fechaAsignacion.desc()).all()
+        return (
+            Asignacion.query.filter_by(idUsuario_Empleado=idUsuario)
+            .order_by(Asignacion.fechaAsignacion.desc())
+            .all()
+        )
 
     @staticmethod
     def listar_por_insumo(idInsumo):
         """
         Metodo estatico que obtiene todas las asignaciones realizadas para un insumo especifico.
-        
+
         Args:
             idInsumo (str): Identificador del insumo cuyas asignaciones se desean consultar.
-        
+
         Returns:
             list: Lista de asignaciones del insumo especificado.
         """
@@ -68,15 +72,15 @@ class AsignacionService:
         Metodo estatico que crea una nueva asignacion de un insumo a un empleado.
         Verifica que haya stock suficiente antes de realizar la asignacion
         y descuenta la cantidad asignada del inventario del insumo.
-        
+
         Args:
             idUsuario_Empleado (str): Identificador del empleado que recibira el insumo.
             idInsumo (str): Identificador del insumo a asignar.
             cantidad (float): Cantidad del insumo a asignar al empleado.
-        
+
         Returns:
             Asignacion: Objeto de la asignacion recien creada.
-        
+
         Raises:
             ValueError: Si el insumo no existe o si no hay stock suficiente.
         """
@@ -99,12 +103,12 @@ class AsignacionService:
 
         # Crear la instancia de la nueva asignacion con los datos proporcionados
         asignacion = Asignacion(
-            idAsignacion=nuevo_id,           # ID unico generado automaticamente
+            idAsignacion=nuevo_id,  # ID unico generado automaticamente
             idUsuario_Empleado=idUsuario_Empleado,  # Empleado que recibira el insumo
-            idInsumo=idInsumo,               # Insumo a asignar
-            cantidad=cantidad,               # Cantidad a asignar
-            fechaAsignacion=date.today(),    # Fecha actual del sistema
-            estado="Pendiente"               # Estado inicial pendiente de revision
+            idInsumo=idInsumo,  # Insumo a asignar
+            cantidad=cantidad,  # Cantidad a asignar
+            fechaAsignacion=date.today(),  # Fecha actual del sistema
+            estado="Pendiente",  # Estado inicial pendiente de revision
         )
 
         # Descontar la cantidad asignada del stock del insumo
@@ -124,11 +128,11 @@ class AsignacionService:
         """
         Metodo estatico que cambia el estado de una asignacion existente.
         Permite actualizar el estado de una asignacion (ej: Pendiente, Aprobada, Rechazada).
-        
+
         Args:
             idAsignacion (str): Identificador de la asignacion a actualizar.
             estado (str): Nuevo estado a asignar a la asignacion.
-        
+
         Returns:
             Asignacion: Objeto asignacion con el estado actualizado si existia.
             None: Si no se encontro la asignacion.

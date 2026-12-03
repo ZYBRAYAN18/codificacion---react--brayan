@@ -9,17 +9,17 @@
 #            circulares.
 # =============================================================================
 
-# Importar la clase SQLAlchemy de Flask-SQLAlchemy, que proporciona
-# una integracion simplificada entre Flask y el ORM SQLAlchemy,
-# permitiendo definir modelos como clases Python y ejecutar
-# consultas de forma declarativa sobre la base de datos
-from flask_sqlalchemy import SQLAlchemy
-
 # Importar la clase Bcrypt de Flask-Bcrypt, que ofrece hashing
 # seguro de contrasenas usando el algoritmo bcrypt, incluyendo
 # funciones para generar hashes y verificar contrasenas contra
 # sus hashes almacenados
 from flask_bcrypt import Bcrypt
+
+# Importar la clase SQLAlchemy de Flask-SQLAlchemy, que proporciona
+# una integracion simplificada entre Flask y el ORM SQLAlchemy,
+# permitiendo definir modelos como clases Python y ejecutar
+# consultas de forma declarativa sobre la base de datos
+from flask_sqlalchemy import SQLAlchemy
 
 # Crear la instancia de SQLAlchemy que sera utilizada en todos los
 # modelos de la aplicacion para definir tablas, columnas, relaciones

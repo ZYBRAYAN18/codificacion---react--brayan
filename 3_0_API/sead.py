@@ -12,11 +12,11 @@ from app import create_app
 
 # Importar las instancias de SQLAlchemy y Bcrypt para interactuar con la
 # base de datos y generar contrasenas hasheadas respectivamente
-from app.database.database import db, bcrypt
+from app.database.database import bcrypt, db
 
 # Importar todos los modelos ORM que seran utilizados para insertar datos
 # iniciales en sus respectivas tablas
-from app.models import Rol, EstadoUsuario, Usuario, Categoria, UnidadMedida, MetodoPago
+from app.models import Categoria, EstadoUsuario, MetodoPago, Rol, UnidadMedida, Usuario
 
 # Crear la instancia de la aplicacion Flask usando la fabrica de aplicaciones
 app = create_app()
@@ -73,7 +73,7 @@ with app.app_context():
             correo="admin@titan.com",
             passwordHash=bcrypt.generate_password_hash("admin123").decode("utf-8"),
             idRol="ROL-001",
-            idEstado="EST-001"
+            idEstado="EST-001",
         )
         # Agregar el usuario administrador a la sesion de la base de datos
         db.session.add(admin)
@@ -100,7 +100,7 @@ with app.app_context():
             correo="empleado@titan.com",
             passwordHash=bcrypt.generate_password_hash("1234").decode("utf-8"),
             idRol="ROL-002",
-            idEstado="EST-001"
+            idEstado="EST-001",
         )
         # Agregar el usuario empleado a la sesion de la base de datos
         db.session.add(empleado)
@@ -143,7 +143,9 @@ with app.app_context():
     # Verificar si el metodo de pago con ID "MET-001" ya existe en la base de datos
     if MetodoPago.query.filter_by(idMetodo="MET-001").first() is None:
         # Insertar el metodo de pago "Transferencia Bancaria"
-        db.session.add(MetodoPago(idMetodo="MET-001", nombreMetodo="Transferencia Bancaria"))
+        db.session.add(
+            MetodoPago(idMetodo="MET-001", nombreMetodo="Transferencia Bancaria")
+        )
         # Insertar el metodo de pago "Nequi" (billetera virtual colombiana)
         db.session.add(MetodoPago(idMetodo="MET-002", nombreMetodo="Nequi"))
         # Insertar el metodo de pago "Daviplata" (billetera virtual colombiana)

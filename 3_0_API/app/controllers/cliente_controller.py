@@ -6,10 +6,9 @@ PROPOSITO: Controlador de clientes encargado de gestionar las operaciones
            autenticación para acceder a los endpoints.
 """
 
-# Importación de 'request' para acceder a los datos de la petición HTTP entrante
-from flask import request
 # Importación de 'jsonify' para construir respuestas HTTP en formato JSON
-from flask import jsonify
+# Importación de 'request' para acceder a los datos de la petición HTTP entrante
+from flask import jsonify, request
 
 
 class ClienteController:
@@ -28,10 +27,18 @@ class ClienteController:
         try:
             # Importación diferida del servicio de clientes para evitar dependencias circulares
             from app.services.cliente_service import ClienteService
+
             # Obtener todos los clientes registrados en la base de datos
             clientes = ClienteService.listar_todos()
             # Construir lista de diccionarios con los datos de cada cliente
-            data = [{"idCliente": c.idCliente, "nombreCliente": c.nombreCliente, "telefono": c.telefono} for c in clientes]
+            data = [
+                {
+                    "idCliente": c.idCliente,
+                    "nombreCliente": c.nombreCliente,
+                    "telefono": c.telefono,
+                }
+                for c in clientes
+            ]
             # Retornar respuesta exitosa con la lista de clientes
             return jsonify({"status": "success", "data": data}), 200
         except Exception as e:
@@ -51,10 +58,16 @@ class ClienteController:
         try:
             # Importación diferida del servicio de clientes
             from app.services.cliente_service import ClienteService
+
             # Crear el cliente con los datos recibidos del JSON
-            c = ClienteService.crear_cliente(data.get("nombreCliente"), telefono=data.get("telefono"))
+            c = ClienteService.crear_cliente(
+                data.get("nombreCliente"), telefono=data.get("telefono")
+            )
             # Retornar respuesta exitosa con el ID del cliente creado (código 201 = Created)
-            return jsonify({"status": "success", "data": {"idCliente": c.idCliente}}), 201
+            return (
+                jsonify({"status": "success", "data": {"idCliente": c.idCliente}}),
+                201,
+            )
         except Exception as e:
             # Capturar excepciones y retornar error 400 (solicitud incorrecta)
             return jsonify({"status": "error", "message": str(e)}), 400

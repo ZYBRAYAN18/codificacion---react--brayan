@@ -12,6 +12,7 @@ PROPOSITO: Define el modelo de base de datos para la tabla 'insumo'. Representa 
 # Se utiliza para definir columnas, relaciones y como clase base para los modelos
 from app.database.database import db
 
+
 # Define el modelo Insumo que hereda de db.Model, registrandolo como modelo de SQLAlchemy
 class Insumo(db.Model):
     # Nombre de la tabla en la base de datos donde se almacenan los registros de insumos
@@ -32,7 +33,7 @@ class Insumo(db.Model):
     # Define como se mide el insumo (metros, kilogramos, unidades, etc.)
     idUnidad = db.Column(db.String(10), db.ForeignKey("unidad_medida.idUnidad"))
 
-    # Cantidad disponible del insumo en inventario, numero decimal con 10 digitos totales y 2 decimales
+    # Cantidad disponible del insumo en inventario, decimal con 10 digitos totales y 2 decimales
     # Valor por defecto es 0 cuando se crea un nuevo insumo
     cantidad = db.Column(db.Numeric(10, 2), default=0)
 
@@ -41,15 +42,15 @@ class Insumo(db.Model):
     categoria = db.relationship("Categoria", back_populates="insumos")
 
     # Relacion con el modelo UnidadMedida: accede a la unidad de medida de este insumo
-    # back_populates="insumos" permite acceder desde UnidadMedida a todos los insumos que usan esa unidad
+    # back_populates="insumos" accede desde UnidadMedida a los insumos que usan esa unidad
     unidad = db.relationship("UnidadMedida", back_populates="insumos")
 
-    # Relacion con el modelo FichaTecnica: permite acceder a todas las fichas tecnicas donde se usa este insumo
+    # Relacion con el modelo FichaTecnica: accede a las fichas tecnicas donde se usa este insumo
     # Indica en que productos se utiliza este insumo y en que cantidades
     # back_populates="insumo" permite acceder desde FichaTecnica al insumo referenciado
     fichas_tecnicas = db.relationship("FichaTecnica", back_populates="insumo")
 
-    # Relacion con el modelo Asignacion: permite acceder a todas las asignaciones de este insumo a empleados
+    # Relacion con Asignacion: permite acceder a las asignaciones de este insumo a empleados
     # Registra cuando y a que empleado se le asigno este insumo para su uso
     # back_populates="insumo" permite acceder desde Asignacion al insumo asignado
     asignaciones = db.relationship("Asignacion", back_populates="insumo")

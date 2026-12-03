@@ -23,7 +23,7 @@ class ClienteService:
     def listar_todos():
         """
         Metodo estatico que obtiene todos los clientes registrados en el sistema.
-        
+
         Returns:
             list: Lista de todos los objetos Cliente existentes en la base de datos.
         """
@@ -35,12 +35,12 @@ class ClienteService:
         """
         Método estático que registra un nuevo cliente en el sistema.
         Genera automáticamente un ID único con prefijo "CLI" para el cliente.
-        
+
         Args:
             nombreCliente (str): Nombre o razón social del cliente.
             telefono (str, optional): Número de teléfono del cliente.
             correo (str, optional): Correo electrónico del cliente.
-        
+
         Returns:
             Cliente: Objeto del cliente recién creado con su ID asignado.
         """
@@ -52,7 +52,7 @@ class ClienteService:
             idCliente=nuevo_id,
             nombreCliente=nombreCliente,
             telefono=telefono,
-            correo=correo.lower().strip() if correo else None
+            correo=correo.lower().strip() if correo else None,
         )
 
         # Agregar a la sesión y confirmar

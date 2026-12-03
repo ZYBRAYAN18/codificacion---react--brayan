@@ -12,6 +12,7 @@ PROPOSITO: Define el modelo de base de datos para la tabla 'asignacion'. Represe
 # Se utiliza para definir columnas, relaciones y como clase base para los modelos
 from app.database.database import db
 
+
 # Define el modelo Asignacion que hereda de db.Model, registrandolo como modelo de SQLAlchemy
 class Asignacion(db.Model):
     # Nombre de la tabla en la base de datos donde se almacenan las asignaciones de insumos

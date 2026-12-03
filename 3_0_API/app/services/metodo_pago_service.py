@@ -22,7 +22,7 @@ class MetodoPagoService:
     def listar_todos():
         """
         Metodo estatico que obtiene todos los metodos de pago registrados en el sistema.
-        
+
         Returns:
             list: Lista de todos los objetos MetodoPago existentes en la base de datos.
         """
@@ -34,10 +34,10 @@ class MetodoPagoService:
         """
         Metodo estatico que registra un nuevo metodo de pago en el sistema.
         Genera automaticamente un ID unico con prefijo "MET".
-        
+
         Args:
             nombreMetodo (str): Nombre descriptivo del metodo de pago (ej: Efectivo, Transferencia).
-        
+
         Returns:
             MetodoPago: Objeto del metodo de pago recien creado con su ID asignado.
         """

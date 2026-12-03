@@ -3,13 +3,15 @@ ARCHIVO: app/services/molde_service.py
 PROPOSITO: Capa de servicio para consultas filtradas, validaciones de texto,
            almacenamiento de imagenes locales y operaciones CRUD sobre moldes.
 """
+
 import os
 import re
 import uuid
+
 from flask import current_app
-from werkzeug.utils import secure_filename
+
 from app.database.database import db
-from app.models.molde import Molde, CategoriaMolde, MoldeTallaImagen
+from app.models.molde import CategoriaMolde, Molde, MoldeTallaImagen
 
 
 class MoldeService:
@@ -34,7 +36,8 @@ class MoldeService:
         """Verifica si la extension del archivo es una imagen permitida."""
         return (
             "." in nombre_archivo
-            and nombre_archivo.rsplit(".", 1)[1].lower() in MoldeService.EXTENSIONES_PERMITIDAS
+            and nombre_archivo.rsplit(".", 1)[1].lower()
+            in MoldeService.EXTENSIONES_PERMITIDAS
         )
 
     @staticmethod
@@ -44,7 +47,9 @@ class MoldeService:
             raise ValueError("No se ha proporcionado un archivo valido.")
 
         if not MoldeService.extension_valida(archivo.filename):
-            raise ValueError("Extension no permitida. Use imagenes PNG, JPG, JPEG o WEBP.")
+            raise ValueError(
+                "Extension no permitida. Use imagenes PNG, JPG, JPEG o WEBP."
+            )
 
         extension = archivo.filename.rsplit(".", 1)[1].lower()
         nombre_seguro = f"molde_{uuid.uuid4().hex[:12]}.{extension}"
@@ -66,7 +71,9 @@ class MoldeService:
         """Crea una nueva categoria de molde validando duplicados y caracteres."""
         nombre_limpio = (nombreCategoria or "").strip()
         if not MoldeService.validar_texto(nombre_limpio):
-            raise ValueError("El nombre solo puede contener letras, números, comas y puntos.")
+            raise ValueError(
+                "El nombre solo puede contener letras, números, comas y puntos."
+            )
 
         existente = CategoriaMolde.query.filter(
             CategoriaMolde.nombreCategoria.ilike(nombre_limpio)
@@ -75,7 +82,9 @@ class MoldeService:
             raise ValueError("Ya existe una categoría registrada con ese nombre.")
 
         id_gen = MoldeService._generar_id("CTM")
-        categoria = CategoriaMolde(idCategoriaMolde=id_gen, nombreCategoria=nombre_limpio)
+        categoria = CategoriaMolde(
+            idCategoriaMolde=id_gen, nombreCategoria=nombre_limpio
+        )
         db.session.add(categoria)
         db.session.commit()
         return categoria
@@ -88,7 +97,9 @@ class MoldeService:
             return None
 
         if categoria.moldes and len(categoria.moldes) > 0:
-            raise ValueError("No se puede eliminar la categoría porque tiene moldes asociados.")
+            raise ValueError(
+                "No se puede eliminar la categoría porque tiene moldes asociados."
+            )
 
         db.session.delete(categoria)
         db.session.commit()
@@ -113,18 +124,26 @@ class MoldeService:
         return Molde.query.get(idMolde)
 
     @staticmethod
-    def crear_molde(nombreMolde, descripcion, indicaciones, genero, idCategoriaMolde, tallas=None):
+    def crear_molde(
+        nombreMolde, descripcion, indicaciones, genero, idCategoriaMolde, tallas=None
+    ):
         """Registra un nuevo molde con sus tallas asociadas."""
         nombre_limpio = (nombreMolde or "").strip()
         desc_limpia = (descripcion or "").strip()
         indic_limpia = (indicaciones or "").strip()
 
         if not MoldeService.validar_texto(nombre_limpio):
-            raise ValueError("El nombre solo puede contener letras, números, comas y puntos.")
+            raise ValueError(
+                "El nombre solo puede contener letras, números, comas y puntos."
+            )
         if desc_limpia and not MoldeService.validar_texto(desc_limpia):
-            raise ValueError("La descripción solo puede contener letras, números, comas y puntos.")
+            raise ValueError(
+                "La descripción solo puede contener letras, números, comas y puntos."
+            )
         if indic_limpia and not MoldeService.validar_texto(indic_limpia):
-            raise ValueError("Las indicaciones solo pueden contener letras, números, comas y puntos.")
+            raise ValueError(
+                "Las indicaciones solo pueden contener letras, números, comas y puntos."
+            )
 
         if not CategoriaMolde.query.get(idCategoriaMolde):
             raise ValueError("La categoría seleccionada no existe.")
@@ -136,7 +155,7 @@ class MoldeService:
             descripcion=desc_limpia,
             indicaciones=indic_limpia,
             genero=genero,
-            idCategoriaMolde=idCategoriaMolde
+            idCategoriaMolde=idCategoriaMolde,
         )
         db.session.add(molde)
 
@@ -147,7 +166,7 @@ class MoldeService:
                     idMoldeTalla=talla_id,
                     idMolde=nuevo_id,
                     talla=item.get("talla"),
-                    imagenUrl=item.get("imagenUrl")
+                    imagenUrl=item.get("imagenUrl"),
                 )
                 db.session.add(talla_item)
 
@@ -164,19 +183,25 @@ class MoldeService:
         if "nombreMolde" in data:
             val = (data["nombreMolde"] or "").strip()
             if not MoldeService.validar_texto(val):
-                raise ValueError("El nombre solo puede contener letras, números, comas y puntos.")
+                raise ValueError(
+                    "El nombre solo puede contener letras, números, comas y puntos."
+                )
             molde.nombreMolde = val
 
         if "descripcion" in data and data["descripcion"]:
             val = data["descripcion"].strip()
             if not MoldeService.validar_texto(val):
-                raise ValueError("La descripción solo puede contener letras, números, comas y puntos.")
+                raise ValueError(
+                    "La descripción solo puede contener letras, números, comas y puntos."
+                )
             molde.descripcion = val
 
         if "indicaciones" in data and data["indicaciones"]:
             val = data["indicaciones"].strip()
             if not MoldeService.validar_texto(val):
-                raise ValueError("Las indicaciones solo pueden contener letras, números, comas y puntos.")
+                raise ValueError(
+                    "Las indicaciones solo pueden contener letras, números, comas y puntos."
+                )
             molde.indicaciones = val
 
         if "genero" in data:
@@ -194,7 +219,7 @@ class MoldeService:
                     idMoldeTalla=talla_id,
                     idMolde=idMolde,
                     talla=item.get("talla"),
-                    imagenUrl=item.get("imagenUrl")
+                    imagenUrl=item.get("imagenUrl"),
                 )
                 db.session.add(talla_item)
 

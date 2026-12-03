@@ -7,12 +7,12 @@ PROPOSITO: Controlador de usuarios encargado de gestionar todas las operaciones
            basados en roles para operaciones administrativas.
 """
 
-# Importación de 'request' para acceder a los datos de la petición HTTP entrante
-from flask import request
 # Importación de 'jsonify' para construir respuestas HTTP en formato JSON
-from flask import jsonify
+# Importación de 'request' para acceder a los datos de la petición HTTP entrante
+from flask import jsonify, request
+
 # Importación de decoradores para control de acceso: token JWT y roles
-from app.utils.decorators import token_requerido, rol_requerido
+from app.utils.decorators import rol_requerido, token_requerido
 
 
 class UsuarioController:
@@ -34,6 +34,7 @@ class UsuarioController:
         try:
             # Importación diferida del servicio de usuarios para evitar dependencias circulares
             from app.services.usuario_service import UsuarioService
+
             # Obtener todos los usuarios registrados en la base de datos
             usuarios = UsuarioService.listar_todos()
             # Lista para almacenar los datos formateados de cada usuario
@@ -47,19 +48,21 @@ class UsuarioController:
                 # Concatenar nombres y apellidos para el nombre completo
                 nombreCompleto = f"{pNombreCompleto} {pApellidoCompleto}".strip()
                 # Agregar el diccionario con los datos del usuario a la lista
-                data.append({
-                    "idUsuario": u.idUsuario,
-                    "nombre": nombreCompleto,
-                    "pNombre": u.pNombre,
-                    "sNombre": u.sNombre,
-                    "pApellido": u.pApellido,
-                    "sApellido": u.sApellido,
-                    "correo": u.correo,
-                    "idRol": u.idRol,
-                    "rol": u.rol.nombreRol if u.rol else None,
-                    "idEstado": u.idEstado,
-                    "estado": u.estado.nombreEstado if u.estado else None
-                })
+                data.append(
+                    {
+                        "idUsuario": u.idUsuario,
+                        "nombre": nombreCompleto,
+                        "pNombre": u.pNombre,
+                        "sNombre": u.sNombre,
+                        "pApellido": u.pApellido,
+                        "sApellido": u.sApellido,
+                        "correo": u.correo,
+                        "idRol": u.idRol,
+                        "rol": u.rol.nombreRol if u.rol else None,
+                        "idEstado": u.idEstado,
+                        "estado": u.estado.nombreEstado if u.estado else None,
+                    }
+                )
             # Retornar respuesta exitosa con la lista de usuarios
             return jsonify({"status": "success", "data": data}), 200
         except Exception as e:
@@ -80,6 +83,7 @@ class UsuarioController:
         try:
             # Importación diferida del servicio de usuarios
             from app.services.usuario_service import UsuarioService
+
             # Llamar al servicio para crear el usuario con los datos recibidos
             usuario = UsuarioService.crear_usuario(
                 pNombre=data.get("pNombre"),
@@ -88,17 +92,22 @@ class UsuarioController:
                 sApellido=data.get("sApellido"),
                 correo=data.get("correo"),
                 password=data.get("password"),
-                idRol=data.get("idRol")
+                idRol=data.get("idRol"),
             )
             # Retornar respuesta exitosa con los datos del usuario creado (código 201 = Created)
-            return jsonify({
-                "status": "success",
-                "data": {
-                    "idUsuario": usuario.idUsuario,
-                    "nombre": f"{usuario.pNombre} {usuario.pApellido}",
-                    "correo": usuario.correo
-                }
-            }), 201
+            return (
+                jsonify(
+                    {
+                        "status": "success",
+                        "data": {
+                            "idUsuario": usuario.idUsuario,
+                            "nombre": f"{usuario.pNombre} {usuario.pApellido}",
+                            "correo": usuario.correo,
+                        },
+                    }
+                ),
+                201,
+            )
         except Exception as e:
             # Capturar excepciones y retornar error 400 (solicitud incorrecta)
             return jsonify({"status": "error", "message": str(e)}), 400
@@ -115,27 +124,38 @@ class UsuarioController:
         try:
             # Importación diferida del servicio de usuarios
             from app.services.usuario_service import UsuarioService
+
             # Buscar el usuario por su ID en la base de datos
             usuario = UsuarioService.obtener_por_id(idUsuario)
             # Si no se encontró el usuario, retornar error 404
             if not usuario:
-                return jsonify({"status": "error", "message": "Usuario no encontrado"}), 404
+                return (
+                    jsonify({"status": "error", "message": "Usuario no encontrado"}),
+                    404,
+                )
             # Retornar respuesta exitosa con los datos completos del usuario
-            return jsonify({
-                "status": "success",
-                "data": {
-                    "idUsuario": usuario.idUsuario,
-                    "pNombre": usuario.pNombre,
-                    "sNombre": usuario.sNombre,
-                    "pApellido": usuario.pApellido,
-                    "sApellido": usuario.sApellido,
-                    "correo": usuario.correo,
-                    "idRol": usuario.idRol,
-                    "rol": usuario.rol.nombreRol if usuario.rol else None,
-                    "idEstado": usuario.idEstado,
-                    "estado": usuario.estado.nombreEstado if usuario.estado else None
-                }
-            }), 200
+            return (
+                jsonify(
+                    {
+                        "status": "success",
+                        "data": {
+                            "idUsuario": usuario.idUsuario,
+                            "pNombre": usuario.pNombre,
+                            "sNombre": usuario.sNombre,
+                            "pApellido": usuario.pApellido,
+                            "sApellido": usuario.sApellido,
+                            "correo": usuario.correo,
+                            "idRol": usuario.idRol,
+                            "rol": usuario.rol.nombreRol if usuario.rol else None,
+                            "idEstado": usuario.idEstado,
+                            "estado": (
+                                usuario.estado.nombreEstado if usuario.estado else None
+                            ),
+                        },
+                    }
+                ),
+                200,
+            )
         except Exception as e:
             # Capturar excepciones y retornar error 500
             return jsonify({"status": "error", "message": str(e)}), 500
@@ -154,12 +174,16 @@ class UsuarioController:
         try:
             # Importación diferida del servicio de usuarios
             from app.services.usuario_service import UsuarioService
+
             # Llamar al servicio para actualizar el usuario con los datos recibidos
             # Se desempaqueta el diccionario **data para pasar cada campo como argumento
             usuario = UsuarioService.actualizar_usuario(idUsuario, **data)
             # Si el usuario no fue encontrado, retornar error 404
             if not usuario:
-                return jsonify({"status": "error", "message": "Usuario no encontrado"}), 404
+                return (
+                    jsonify({"status": "error", "message": "Usuario no encontrado"}),
+                    404,
+                )
             # Retornar mensaje de éxito si la actualización fue correcta
             return jsonify({"status": "success", "message": "Usuario actualizado"}), 200
         except Exception as e:
@@ -177,11 +201,15 @@ class UsuarioController:
         try:
             # Importación diferida del servicio de usuarios
             from app.services.usuario_service import UsuarioService
+
             # Llamar al servicio para eliminar el usuario por su ID
             usuario = UsuarioService.eliminar_usuario(idUsuario)
             # Si el usuario no fue encontrado, retornar error 404
             if not usuario:
-                return jsonify({"status": "error", "message": "Usuario no encontrado"}), 404
+                return (
+                    jsonify({"status": "error", "message": "Usuario no encontrado"}),
+                    404,
+                )
             # Retornar mensaje de éxito tras la eliminación
             return jsonify({"status": "success", "message": "Usuario eliminado"}), 200
         except Exception as e:
@@ -199,17 +227,21 @@ class UsuarioController:
         try:
             # Importación diferida del servicio de usuarios
             from app.services.usuario_service import UsuarioService
+
             # Llamar al servicio para desactivar el usuario por su ID
             usuario = UsuarioService.desactivar_usuario(idUsuario)
             # Si el usuario no fue encontrado, retornar error 404
             if not usuario:
-                return jsonify({"status": "error", "message": "Usuario no encontrado"}), 404
+                return (
+                    jsonify({"status": "error", "message": "Usuario no encontrado"}),
+                    404,
+                )
             # Retornar mensaje de éxito tras la desactivación
             return jsonify({"status": "success", "message": "Usuario desactivado"}), 200
         except Exception as e:
             # Capturar excepciones y retornar error 400
             return jsonify({"status": "error", "message": str(e)}), 400
-        
+
     @staticmethod
     @rol_requerido("ROL-001")
     def activar_usuario(idUsuario):
@@ -219,13 +251,22 @@ class UsuarioController:
         """
         try:
             from app.services.usuario_service import UsuarioService
+
             usuario = UsuarioService.activar_usuario(idUsuario)
             if not usuario:
-                return jsonify({"status": "error", "message": "Usuario no encontrado"}), 404
-            return jsonify({"status": "success", "message": "Usuario activado correctamente"}), 200
+                return (
+                    jsonify({"status": "error", "message": "Usuario no encontrado"}),
+                    404,
+                )
+            return (
+                jsonify(
+                    {"status": "success", "message": "Usuario activado correctamente"}
+                ),
+                200,
+            )
         except Exception as e:
             return jsonify({"status": "error", "message": str(e)}), 400
-        
+
     @staticmethod
     @token_requerido
     def listar_empleados():
@@ -238,6 +279,7 @@ class UsuarioController:
         try:
             # Importación diferida del servicio de usuarios
             from app.services.usuario_service import UsuarioService
+
             # Obtener solo los usuarios que tienen rol de empleado
             empleados = UsuarioService.listar_empleados()
             # Lista para almacenar los datos formateados de cada empleado
@@ -251,13 +293,15 @@ class UsuarioController:
                 # Concatenar nombres y apellidos para el nombre completo
                 nombreCompleto = f"{pNombreCompleto} {pApellidoCompleto}".strip()
                 # Agregar los datos del empleado a la lista de respuesta
-                data.append({
-                    "idUsuario": u.idUsuario,
-                    "nombre": nombreCompleto,
-                    "correo": u.correo,
-                    "idEstado": u.idEstado,
-                    "estado": u.estado.nombreEstado if u.estado else None
-                })
+                data.append(
+                    {
+                        "idUsuario": u.idUsuario,
+                        "nombre": nombreCompleto,
+                        "correo": u.correo,
+                        "idEstado": u.idEstado,
+                        "estado": u.estado.nombreEstado if u.estado else None,
+                    }
+                )
             # Retornar respuesta exitosa con la lista de empleados
             return jsonify({"status": "success", "data": data}), 200
         except Exception as e:

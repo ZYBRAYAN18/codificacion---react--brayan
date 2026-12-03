@@ -24,12 +24,17 @@ class MetodoPagoController:
         Retorna una lista con el ID y nombre de cada método de pago.
         """
         try:
-            # Importación diferida del servicio de métodos de pago para evitar dependencias circulares
+            # Importación diferida del servicio de métodos de pago para evitar
+            # dependencias circulares
             from app.services.metodo_pago_service import MetodoPagoService
+
             # Obtener todos los métodos de pago registrados en la base de datos
             metodos = MetodoPagoService.listar_todos()
             # Construir lista de diccionarios con ID y nombre de cada método
-            data = [{"idMetodo": m.idMetodo, "nombreMetodo": m.nombreMetodo} for m in metodos]
+            data = [
+                {"idMetodo": m.idMetodo, "nombreMetodo": m.nombreMetodo}
+                for m in metodos
+            ]
             # Retornar respuesta exitosa con la lista de métodos de pago
             return jsonify({"status": "success", "data": data}), 200
         except Exception as e:

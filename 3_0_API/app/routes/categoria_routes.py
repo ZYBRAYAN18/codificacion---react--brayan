@@ -16,4 +16,6 @@ categoria_bp = Blueprint("categoria", __name__)
 
 # Registrar la ruta GET /api/categorias que lista todas las categorias de insumos
 # Retorna la lista completa de categorias registradas en el sistema
-categoria_bp.add_url_rule("/api/categorias", view_func=CategoriaController.listar_categorias, methods=["GET"])
+categoria_bp.add_url_rule(
+    "/api/categorias", view_func=CategoriaController.listar_categorias, methods=["GET"]
+)

@@ -6,17 +6,18 @@ PROPOSITO: Servicio de gestion de pagos a empleados del sistema.
            que autoriza la transaccion.
 """
 
+from datetime import date
+
 # Importacion de la instancia de base de datos para operaciones de persistencia
 from app.database.database import db
 
 # Importacion del modelo Pago para interactuar con la tabla de pagos
 from app.models import Pago
+from app.utils.fechas import parsear_fecha
 
 # Importacion de la funcion utilitaria para generar identificadores unicos
 from app.utils.generar_id import generar_id
-from app.utils.fechas import parsear_fecha
 
-from datetime import date
 
 class PagoService:
     """Clase que concentra todos los servicios de gestion de pagos a empleados."""
@@ -25,7 +26,7 @@ class PagoService:
     def listar_todos():
         """
         Metodo estatico que obtiene todos los pagos registrados en el sistema.
-        
+
         Returns:
             list: Lista de todos los objetos Pago ordenados por fecha de pago
                   de forma descendente (mas recientes primero).
@@ -37,10 +38,10 @@ class PagoService:
     def listar_por_jornada(idJornada):
         """
         Metodo estatico que obtiene todos los pagos asociados a una jornada especifica.
-        
+
         Args:
             idJornada (str): Identificador de la jornada cuyos pagos se desean consultar.
-        
+
         Returns:
             list: Lista de pagos de la jornada especificada.
         """
@@ -51,10 +52,10 @@ class PagoService:
     def obtener_por_id(idPago):
         """
         Metodo estatico que busca un pago por su identificador unico.
-        
+
         Args:
             idPago (str): Identificador del pago a buscar.
-        
+
         Returns:
             Pago: Objeto pago si se encuentra, None si no existe.
         """
@@ -80,7 +81,7 @@ class PagoService:
             idUsuario_Admin=idUsuario_Admin,
             montoPagado=montoPagado,
             idMetodo=idMetodo,
-            fechaPago=parsear_fecha(fechaPago) or date.today()
+            fechaPago=parsear_fecha(fechaPago) or date.today(),
         )
 
         db.session.add(pago)
@@ -93,12 +94,12 @@ class PagoService:
         """
         Metodo estatico que aprueba o actualiza un pago existente.
         Permite modificar campos individuales del pago, como el estado de aprobacion.
-        
+
         Args:
             idPago (str): Identificador unico del pago a aprobar.
             **kwargs: Argumentos opcionales con los campos a actualizar
                      (montoPagado, idMetodo, fechaPago, etc.).
-        
+
         Returns:
             Pago: Objeto pago actualizado si se encontro, None si no existe.
         """
