@@ -12,6 +12,7 @@ PROPOSITO: Define el modelo de base de datos para la tabla 'metodo_pago'. Repres
 # Se utiliza para definir columnas, relaciones y como clase base para los modelos
 from app.database.database import db
 
+
 # Define el modelo MetodoPago que hereda de db.Model, registrandolo como modelo de SQLAlchemy
 class MetodoPago(db.Model):
     # Nombre de la tabla en la base de datos donde se almacenan los metodos de pago
@@ -24,6 +25,6 @@ class MetodoPago(db.Model):
     # Ejemplos: 'Efectivo', 'Transferencia Bancaria', 'Tarjeta de Credito', 'Tarjeta de Debito'
     nombreMetodo = db.Column(db.String(50))
 
-    # Relacion inversa con el modelo Pago: permite acceder a todos los pagos realizados con este metodo
+    # Relacion inversa con Pago: permite acceder a los pagos realizados con este metodo
     # back_populates="metodo" permite acceder desde Pago al metodo de pago utilizado
     pagos = db.relationship("Pago", back_populates="metodo")

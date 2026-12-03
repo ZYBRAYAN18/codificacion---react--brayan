@@ -11,6 +11,7 @@ PROPOSITO: Define el modelo de base de datos para la tabla 'rol'. Representa los
 # Se utiliza para definir columnas, relaciones y como clase base para los modelos
 from app.database.database import db
 
+
 # Define el modelo Rol que hereda de db.Model, registrandolo como modelo de SQLAlchemy
 class Rol(db.Model):
     # Nombre de la tabla en la base de datos donde se almacenan los registros de roles
@@ -23,6 +24,6 @@ class Rol(db.Model):
     # Ejemplos: 'Administrador', 'Empleado', 'Supervisor'
     nombreRol = db.Column(db.String(50), nullable=False)
 
-    # Relacion inversa con el modelo Usuario: permite acceder a todos los usuarios que tienen este rol
+    # Relacion inversa con Usuario: permite acceder a los usuarios que tienen este rol
     # back_populates="rol" permite acceder desde Usuario al rol asignado
     usuarios = db.relationship("Usuario", back_populates="rol")

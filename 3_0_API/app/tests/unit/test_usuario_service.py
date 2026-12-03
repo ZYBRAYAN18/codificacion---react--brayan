@@ -3,8 +3,8 @@ from sqlalchemy.exc import IntegrityError
 
 from app.database.database import db
 from app.models import Usuario
-from app.services.usuario_service import UsuarioService
 from app.services.rol_service import RolService
+from app.services.usuario_service import UsuarioService
 
 
 def test_rol_crear_rol_normaliza_mayusculas(app):
@@ -17,6 +17,7 @@ def test_rol_crear_rol_normaliza_mayusculas(app):
     # Assert
     assert rol.idRol is not None
     assert rol.nombreRol == "ADMIN"
+
 
 def test_crear_usuario_valido_crea_usuario_exitoso(app):
     # Arrange
@@ -201,5 +202,3 @@ def test_eliminar_usuario_inexistente_retorna_none(app):
 
     # Assert
     assert resultado is None
-
-    

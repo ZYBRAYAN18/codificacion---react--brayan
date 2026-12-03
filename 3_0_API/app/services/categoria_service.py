@@ -22,7 +22,7 @@ class CategoriaService:
     def listar_todas():
         """
         Metodo estatico que obtiene todas las categorias registradas en el sistema.
-        
+
         Returns:
             list: Lista de todos los objetos Categoria existentes en la base de datos.
         """
@@ -34,10 +34,10 @@ class CategoriaService:
         """
         Metodo estatico que crea una nueva categoria de insumo.
         Genera automaticamente un ID unico con prefijo "CAT" para la categoria.
-        
+
         Args:
             nombreCategoria (str): Nombre descriptivo de la categoria a crear.
-        
+
         Returns:
             Categoria: Objeto de la categoria recien creada con su ID asignado.
         """

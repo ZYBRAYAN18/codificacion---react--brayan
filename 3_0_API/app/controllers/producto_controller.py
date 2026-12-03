@@ -6,10 +6,9 @@ PROPOSITO: Controlador de productos encargado de gestionar las operaciones
            No requiere autenticación para acceder a los endpoints.
 """
 
-# Importación de 'request' para acceder a los datos de la petición HTTP entrante
-from flask import request
 # Importación de 'jsonify' para construir respuestas HTTP en formato JSON
-from flask import jsonify
+# Importación de 'request' para acceder a los datos de la petición HTTP entrante
+from flask import jsonify, request
 
 
 class ProductoController:
@@ -28,10 +27,19 @@ class ProductoController:
         try:
             # Importación diferida del servicio de productos para evitar dependencias circulares
             from app.services.producto_service import ProductoService
+
             # Obtener todos los productos registrados en la base de datos
             productos = ProductoService.listar_todos()
             # Construir lista de diccionarios con los datos de cada producto
-            data = [{"idProducto": p.idProducto, "nombreProducto": p.nombreProducto, "talla": p.talla, "color": p.color} for p in productos]
+            data = [
+                {
+                    "idProducto": p.idProducto,
+                    "nombreProducto": p.nombreProducto,
+                    "talla": p.talla,
+                    "color": p.color,
+                }
+                for p in productos
+            ]
             # Retornar respuesta exitosa con la lista de productos
             return jsonify({"status": "success", "data": data}), 200
         except Exception as e:
@@ -51,10 +59,18 @@ class ProductoController:
         try:
             # Importación diferida del servicio de productos
             from app.services.producto_service import ProductoService
+
             # Crear el producto con los datos recibidos del JSON
-            p = ProductoService.crear_producto(data.get("nombreProducto"), talla=data.get("talla"), color=data.get("color"))
+            p = ProductoService.crear_producto(
+                data.get("nombreProducto"),
+                talla=data.get("talla"),
+                color=data.get("color"),
+            )
             # Retornar respuesta exitosa con el ID del producto creado (código 201 = Created)
-            return jsonify({"status": "success", "data": {"idProducto": p.idProducto}}), 201
+            return (
+                jsonify({"status": "success", "data": {"idProducto": p.idProducto}}),
+                201,
+            )
         except Exception as e:
             # Capturar excepciones y retornar error 400 (solicitud incorrecta)
             return jsonify({"status": "error", "message": str(e)}), 400

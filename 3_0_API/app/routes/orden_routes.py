@@ -18,16 +18,28 @@ orden_bp = Blueprint("orden", __name__)
 
 # Registrar la ruta GET /api/ordenes que lista todas las ordenes de produccion
 # Retorna la lista completa de ordenes registradas en el sistema
-orden_bp.add_url_rule("/api/ordenes", view_func=OrdenController.listar_ordenes, methods=["GET"])
+orden_bp.add_url_rule(
+    "/api/ordenes", view_func=OrdenController.listar_ordenes, methods=["GET"]
+)
 
 # Registrar la ruta POST /api/ordenes que permite crear una nueva orden de produccion
 # Recibe el ID del cliente, ID del administrador, fecha del pedido y estado en el cuerpo
-orden_bp.add_url_rule("/api/ordenes", view_func=OrdenController.crear_orden, methods=["POST"])
+orden_bp.add_url_rule(
+    "/api/ordenes", view_func=OrdenController.crear_orden, methods=["POST"]
+)
 
 # Registrar la ruta GET /api/ordenes/<id> que obtiene una orden especifica por su ID
 # Incluye los detalles de la orden con los productos y cantidades solicitadas
-orden_bp.add_url_rule("/api/ordenes/<string:idOrden>", view_func=OrdenController.obtener_orden, methods=["GET"])
+orden_bp.add_url_rule(
+    "/api/ordenes/<string:idOrden>",
+    view_func=OrdenController.obtener_orden,
+    methods=["GET"],
+)
 
 # Registrar la ruta PUT /api/ordenes/<id> que actualiza los datos de una orden existente
 # Permite modificar campos como estado de produccion, cliente, etc.
-orden_bp.add_url_rule("/api/ordenes/<string:idOrden>", view_func=OrdenController.actualizar_orden, methods=["PUT"])
+orden_bp.add_url_rule(
+    "/api/ordenes/<string:idOrden>",
+    view_func=OrdenController.actualizar_orden,
+    methods=["PUT"],
+)

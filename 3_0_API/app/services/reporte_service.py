@@ -17,8 +17,12 @@ from datetime import date, datetime, timedelta
 
 # Importacion de los modelos necesarios para las consultas de reportes
 from app.models import (
-    Insumo, JornadaLaboral, Usuario, Asignacion,
-    OrdenProduccion, Categoria
+    Asignacion,
+    Categoria,
+    Insumo,
+    JornadaLaboral,
+    OrdenProduccion,
+    Usuario,
 )
 
 
@@ -56,7 +60,10 @@ class ReporteService:
         """Construye el nombre completo de un usuario o 'Desconocido'."""
         if not usuario:
             return "Desconocido"
-        return f"{usuario.pNombre or ''} {usuario.pApellido or ''}".strip() or "Desconocido"
+        return (
+            f"{usuario.pNombre or ''} {usuario.pApellido or ''}".strip()
+            or "Desconocido"
+        )
 
     # ------------------------------------------------------------------
     # REPORTE: MATERIAS PRIMAS (INVENTARIO)
@@ -84,15 +91,19 @@ class ReporteService:
 
         data = []
         for i in insumos:
-            data.append({
-                "idInsumo": i.idInsumo,
-                "nombreInsumo": i.nombreInsumo,
-                "idCategoria": i.idCategoria,
-                "nombreCategoria": i.categoria.nombreCategoria if i.categoria else None,
-                "idUnidad": i.idUnidad,
-                "nombreUnidad": i.unidad.nombreUnidad if i.unidad else None,
-                "cantidad": float(i.cantidad) if i.cantidad else 0
-            })
+            data.append(
+                {
+                    "idInsumo": i.idInsumo,
+                    "nombreInsumo": i.nombreInsumo,
+                    "idCategoria": i.idCategoria,
+                    "nombreCategoria": (
+                        i.categoria.nombreCategoria if i.categoria else None
+                    ),
+                    "idUnidad": i.idUnidad,
+                    "nombreUnidad": i.unidad.nombreUnidad if i.unidad else None,
+                    "cantidad": float(i.cantidad) if i.cantidad else 0,
+                }
+            )
         return data
 
     # ------------------------------------------------------------------
@@ -100,8 +111,13 @@ class ReporteService:
     # ------------------------------------------------------------------
 
     @staticmethod
-    def obtener_jornadas(es_admin=True, id_usuario=None, filtro_empleado=None,
-                         filtro_mes=None, filtro_anio=None):
+    def obtener_jornadas(
+        es_admin=True,
+        id_usuario=None,
+        filtro_empleado=None,
+        filtro_mes=None,
+        filtro_anio=None,
+    ):
         """
         Obtiene las jornadas laborales con datos del empleado y campos
         calculados (horas trabajadas, anio y mes) para el reporte.
@@ -134,17 +150,19 @@ class ReporteService:
         data = []
         for j in jornadas:
             empleado = Usuario.query.get(j.idUsuario_Empleado)
-            data.append({
-                "idJornada": j.idJornada,
-                "idUsuario_Empleado": j.idUsuario_Empleado,
-                "nombreEmpleado": ReporteService._nombre_completo(empleado),
-                "fecha": str(j.fecha) if j.fecha else None,
-                "hInicio": str(j.hInicio) if j.hInicio else None,
-                "hFin": str(j.hFin) if j.hFin else None,
-                "horas": ReporteService._horas_entre(j.hInicio, j.hFin),
-                "anio": (str(j.fecha) or "")[:4],
-                "mes": (str(j.fecha) or "")[5:7]
-            })
+            data.append(
+                {
+                    "idJornada": j.idJornada,
+                    "idUsuario_Empleado": j.idUsuario_Empleado,
+                    "nombreEmpleado": ReporteService._nombre_completo(empleado),
+                    "fecha": str(j.fecha) if j.fecha else None,
+                    "hInicio": str(j.hInicio) if j.hInicio else None,
+                    "hFin": str(j.hFin) if j.hFin else None,
+                    "horas": ReporteService._horas_entre(j.hInicio, j.hFin),
+                    "anio": (str(j.fecha) or "")[:4],
+                    "mes": (str(j.fecha) or "")[5:7],
+                }
+            )
         return data
 
     # ------------------------------------------------------------------
@@ -152,8 +170,9 @@ class ReporteService:
     # ------------------------------------------------------------------
 
     @staticmethod
-    def obtener_asignaciones(filtro_empleado=None, filtro_mes=None,
-                             filtro_anio=None, filtro_estado=None):
+    def obtener_asignaciones(
+        filtro_empleado=None, filtro_mes=None, filtro_anio=None, filtro_estado=None
+    ):
         """
         Obtiene las asignaciones de insumos a empleados con datos del empleado
         y del insumo, aplicando los filtros del reporte de trabajos.
@@ -184,16 +203,20 @@ class ReporteService:
         for a in asignaciones:
             empleado = Usuario.query.get(a.idUsuario_Empleado)
             insumo = Insumo.query.get(a.idInsumo)
-            data.append({
-                "idAsignacion": a.idAsignacion,
-                "idUsuario_Empleado": a.idUsuario_Empleado,
-                "nombreEmpleado": ReporteService._nombre_completo(empleado),
-                "idInsumo": a.idInsumo,
-                "nombreInsumo": insumo.nombreInsumo if insumo else "Desconocido",
-                "cantidad": float(a.cantidad) if a.cantidad else 0,
-                "fechaAsignacion": str(a.fechaAsignacion) if a.fechaAsignacion else None,
-                "estado": a.estado
-            })
+            data.append(
+                {
+                    "idAsignacion": a.idAsignacion,
+                    "idUsuario_Empleado": a.idUsuario_Empleado,
+                    "nombreEmpleado": ReporteService._nombre_completo(empleado),
+                    "idInsumo": a.idInsumo,
+                    "nombreInsumo": insumo.nombreInsumo if insumo else "Desconocido",
+                    "cantidad": float(a.cantidad) if a.cantidad else 0,
+                    "fechaAsignacion": (
+                        str(a.fechaAsignacion) if a.fechaAsignacion else None
+                    ),
+                    "estado": a.estado,
+                }
+            )
         return data
 
     @staticmethod
@@ -211,7 +234,11 @@ class ReporteService:
         mapa = {}
         for a in asignaciones:
             if a["nombreInsumo"] not in mapa:
-                mapa[a["nombreInsumo"]] = {"nombre": a["nombreInsumo"], "count": 0, "cantidad": 0}
+                mapa[a["nombreInsumo"]] = {
+                    "nombre": a["nombreInsumo"],
+                    "count": 0,
+                    "cantidad": 0,
+                }
             mapa[a["nombreInsumo"]]["count"] += 1
             mapa[a["nombreInsumo"]]["cantidad"] += a["cantidad"] or 0
         return sorted(mapa.values(), key=lambda m: m["count"], reverse=True)
@@ -231,7 +258,11 @@ class ReporteService:
         mapa = {}
         for a in asignaciones:
             if a["nombreEmpleado"] not in mapa:
-                mapa[a["nombreEmpleado"]] = {"nombre": a["nombreEmpleado"], "count": 0, "completadas": 0}
+                mapa[a["nombreEmpleado"]] = {
+                    "nombre": a["nombreEmpleado"],
+                    "count": 0,
+                    "completadas": 0,
+                }
             mapa[a["nombreEmpleado"]]["count"] += 1
             if a["estado"] == "Completada":
                 mapa[a["nombreEmpleado"]]["completadas"] += 1
@@ -242,8 +273,9 @@ class ReporteService:
     # ------------------------------------------------------------------
 
     @staticmethod
-    def obtener_ordenes(filtro_cliente=None, filtro_mes=None, filtro_anio=None,
-                        filtro_estado=None):
+    def obtener_ordenes(
+        filtro_cliente=None, filtro_mes=None, filtro_anio=None, filtro_estado=None
+    ):
         """
         Obtiene las ordenes de produccion con datos del cliente, sus detalles
         de productos y el total de unidades por orden.
@@ -281,21 +313,24 @@ class ReporteService:
                     "nombreProducto": d.producto.nombreProducto if d.producto else None,
                     "talla": d.producto.talla if d.producto else None,
                     "color": d.producto.color if d.producto else None,
-                    "cantidadTotal": d.cantidadTotal
-                } for d in o.detalles
+                    "cantidadTotal": d.cantidadTotal,
+                }
+                for d in o.detalles
             ]
-            data.append({
-                "idOrden": o.idOrden,
-                "idCliente": o.idCliente,
-                "nombreCliente": o.cliente.nombreCliente if o.cliente else None,
-                "telefonoCliente": o.cliente.telefono if o.cliente else None,   
-                "correoCliente": getattr(o.cliente, 'correo', None),
-                "idUsuario_Admin": o.idUsuario_Admin,
-                "fechaPedido": str(o.fechaPedido) if o.fechaPedido else None,
-                "estadoProd": o.estadoProd,
-                "detalles": detalles,
-                "unidades": sum(d.get("cantidadTotal") or 0 for d in detalles)
-            })
+            data.append(
+                {
+                    "idOrden": o.idOrden,
+                    "idCliente": o.idCliente,
+                    "nombreCliente": o.cliente.nombreCliente if o.cliente else None,
+                    "telefonoCliente": o.cliente.telefono if o.cliente else None,
+                    "correoCliente": getattr(o.cliente, "correo", None),
+                    "idUsuario_Admin": o.idUsuario_Admin,
+                    "fechaPedido": str(o.fechaPedido) if o.fechaPedido else None,
+                    "estadoProd": o.estadoProd,
+                    "detalles": detalles,
+                    "unidades": sum(d.get("cantidadTotal") or 0 for d in detalles),
+                }
+            )
         return data
 
     @staticmethod

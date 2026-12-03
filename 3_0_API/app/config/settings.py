@@ -12,6 +12,7 @@
 import os
 from pathlib import Path
 from urllib.parse import quote_plus
+
 from dotenv import load_dotenv
 
 # Construir la ruta absoluta al archivo .env ubicado en la raiz del
@@ -68,8 +69,12 @@ class Config:
 
 class TestingConfig(Config):
     TESTING = True
-    SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
-    SQLALCHEMY_ENGINE_OPTIONS = {}
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL") or "sqlite:///:memory:"
+    SQLALCHEMY_ENGINE_OPTIONS = (
+        {}
+        if SQLALCHEMY_DATABASE_URI.startswith("sqlite")
+        else {"pool_pre_ping": True, "pool_recycle": 280}
+    )
     WTF_CSRF_ENABLED = False
 
 

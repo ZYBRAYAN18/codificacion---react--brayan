@@ -71,7 +71,9 @@ def normalizar_texto(texto):
     """Elimina acentos y caracteres especiales de una cadena."""
     if not texto:
         return "reporte"
-    texto = unicodedata.normalize("NFKD", texto).encode("ASCII", "ignore").decode("ASCII")
+    texto = (
+        unicodedata.normalize("NFKD", texto).encode("ASCII", "ignore").decode("ASCII")
+    )
     texto = re.sub(r"[^A-Za-z0-9 _-]", "", texto).strip()
     return re.sub(r"\s+", "_", texto) or "reporte"
 
@@ -166,7 +168,9 @@ def crear_excel_reporte(nombre_reporte, usuario, filtros, estadisticas, seccione
     resumen.title = "Resumen"
 
     fila = 1
-    resumen.cell(fila, 1, f"SISTEMA KIMUKA - {nombre_reporte.upper()}").font = TITULO_FONT
+    resumen.cell(fila, 1, f"SISTEMA KIMUKA - {nombre_reporte.upper()}").font = (
+        TITULO_FONT
+    )
     fila += 2
 
     # Metadatos del reporte
@@ -209,7 +213,9 @@ def crear_excel_reporte(nombre_reporte, usuario, filtros, estadisticas, seccione
         anchos = seccion.get("ancho_columnas", [20] * len(encabezados))
 
         # Titulo de la seccion en la primera fila
-        hoja.merge_cells(start_row=1, start_column=1, end_row=1, end_column=len(encabezados))
+        hoja.merge_cells(
+            start_row=1, start_column=1, end_row=1, end_column=len(encabezados)
+        )
         celda_titulo = hoja.cell(1, 1, seccion["titulo"])
         celda_titulo.font = TITULO_FONT
 
@@ -219,7 +225,14 @@ def crear_excel_reporte(nombre_reporte, usuario, filtros, estadisticas, seccione
 
         # Datos a partir de la fila 4
         fila_datos = fila_encabezados + 1
-        filas_datos = list(filas) if filas else [["Sin datos para el filtro seleccionado."] + [None] * (len(encabezados) - 1)]
+        filas_datos = (
+            list(filas)
+            if filas
+            else [
+                ["Sin datos para el filtro seleccionado."]
+                + [None] * (len(encabezados) - 1)
+            ]
+        )
 
         for idx, fila_valores in enumerate(filas_datos):
             _escribir_fila(hoja, fila_datos + idx, fila_valores, formatos)
@@ -237,9 +250,12 @@ def crear_excel_reporte(nombre_reporte, usuario, filtros, estadisticas, seccione
 
         # Autofiltro sobre la fila de encabezados y todos los datos
         if filas_datos:
-            ultima_fila = fila_totales - 1 if totales else fila_datos + len(filas_datos) - 1
+            ultima_fila = (
+                fila_totales - 1 if totales else fila_datos + len(filas_datos) - 1
+            )
             if ultima_fila >= fila_encabezados:
-                hoja.auto_filter.ref = f"A{fila_encabezados}:{get_column_letter(len(encabezados))}{ultima_fila}"
+                col_fin = get_column_letter(len(encabezados))
+                hoja.auto_filter.ref = f"A{fila_encabezados}:{col_fin}{ultima_fila}"
 
         # Congelar panes: se mantienen visibles titulo y encabezados
         hoja.freeze_panes = f"A{fila_encabezados + 1}"

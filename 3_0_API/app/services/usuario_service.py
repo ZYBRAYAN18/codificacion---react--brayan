@@ -9,7 +9,7 @@ PROPOSITO: Servicio de gestion de usuarios del sistema. Proporciona operaciones 
 import re
 
 # Importacion de la instancia de base de datos y el generador de hashes de contrasenas
-from app.database.database import db, bcrypt
+from app.database.database import bcrypt, db
 
 # Importacion del modelo de usuario para interactuar con la tabla de usuarios
 from app.models import Usuario
@@ -27,7 +27,7 @@ class UsuarioService:
     def listar_todos():
         """
         Metodo estatico que obtiene todos los usuarios del sistema.
-        
+
         Returns:
             list: Lista de todos los objetos Usuario ordenados por el primer nombre.
         """
@@ -39,7 +39,7 @@ class UsuarioService:
         """
         Metodo estatico que obtiene solo los usuarios con rol de empleado (ROL-002).
         Utilizado para mostrar la lista de empleados disponibles en el sistema.
-        
+
         Returns:
             list: Lista de usuarios con rol de empleado, ordenados por primer nombre.
         """
@@ -50,10 +50,10 @@ class UsuarioService:
     def obtener_por_id(idUsuario):
         """
         Metodo estatico que busca un usuario por su identificador unico.
-        
+
         Args:
             idUsuario (str): Identificador unico del usuario a buscar.
-        
+
         Returns:
             Usuario: Objeto usuario si se encuentra, None si no existe.
         """
@@ -61,7 +61,9 @@ class UsuarioService:
         return db.session.get(Usuario, idUsuario)
 
     @staticmethod
-    def _validar_datos_usuario(pNombre, sNombre, pApellido, sApellido, correo, password, idRol):
+    def _validar_datos_usuario(
+        pNombre, sNombre, pApellido, sApellido, correo, password, idRol
+    ):
         """Valida tipos y reglas de negocio antes de persistir un usuario."""
         obligatorios = {
             "pNombre": pNombre,
@@ -77,7 +79,11 @@ class UsuarioService:
             if not valor.strip():
                 raise ValueError(f"El campo {campo} no puede estar vacio.")
 
-        for campo, valor in (("sNombre", sNombre), ("pApellido", pApellido), ("sApellido", sApellido)):
+        for campo, valor in (
+            ("sNombre", sNombre),
+            ("pApellido", pApellido),
+            ("sApellido", sApellido),
+        ):
             if valor is not None and not isinstance(valor, str):
                 raise TypeError(f"El campo {campo} debe ser una cadena de texto.")
 
@@ -94,7 +100,7 @@ class UsuarioService:
         Metodo estatico que crea un nuevo usuario en el sistema.
         Genera un ID unico automaticamente, cifra la contrasena con bcrypt
         y asigna el estado activo por defecto.
-        
+
         Args:
             pNombre (str): Primer nombre del usuario.
             sNombre (str): Segundo nombre del usuario.
@@ -103,7 +109,7 @@ class UsuarioService:
             correo (str): Correo electronico del usuario (se normaliza a minusculas).
             password (str): Contrasena en texto plano que sera cifrada.
             idRol (str): Identificador del rol a asignar al usuario.
-        
+
         Returns:
             Usuario: Objeto del usuario recien creado con todos sus atributos.
         """
@@ -119,15 +125,15 @@ class UsuarioService:
 
         # Crear la instancia del nuevo usuario con todos sus atributos
         usuario = Usuario(
-            idUsuario=nuevo_id,          # ID unico generado automaticamente
-            pNombre=pNombre.strip(),     # Primer nombre proporcionado
+            idUsuario=nuevo_id,  # ID unico generado automaticamente
+            pNombre=pNombre.strip(),  # Primer nombre proporcionado
             sNombre=sNombre.strip() if sNombre else None,
             pApellido=pApellido.strip() if pApellido else None,
             sApellido=sApellido.strip() if sApellido else None,
             correo=correo.lower().strip(),  # Correo normalizado a minusculas y sin espacios
-            passwordHash=hash_pw,        # Hash de la contrasena generada con bcrypt
-            idRol=idRol.strip(),         # Rol asignado al usuario
-            idEstado="EST-001"           # Estado activo por defecto
+            passwordHash=hash_pw,  # Hash de la contrasena generada con bcrypt
+            idRol=idRol.strip(),  # Rol asignado al usuario
+            idEstado="EST-001",  # Estado activo por defecto
         )
 
         # Agregar el nuevo usuario a la sesion de la base de datos
@@ -145,12 +151,12 @@ class UsuarioService:
         Metodo estatico que actualiza los datos de un usuario existente.
         Permite actualizar campos individuales sin necesidad de enviar todos los datos.
         Si se proporciona una contrasena, se re-cifra automaticamente.
-        
+
         Args:
             idUsuario (str): Identificador unico del usuario a actualizar.
             **kwargs: Argumentos opcionales con los campos a actualizar
                      (pNombre, sNombre, pApellido, sApellido, correo, password, idRol, idEstado).
-        
+
         Returns:
             Usuario: Objeto usuario actualizado si se encontro, None si no existe.
         """
@@ -163,10 +169,20 @@ class UsuarioService:
 
         # Si se proporciono una contrasena, cifrarla y actualizarla
         if "password" in kwargs and kwargs["password"]:
-            usuario.passwordHash = bcrypt.generate_password_hash(kwargs["password"]).decode("utf-8")
+            usuario.passwordHash = bcrypt.generate_password_hash(
+                kwargs["password"]
+            ).decode("utf-8")
 
         # Recorrer los campos permitidos para actualizacion y aplicar los cambios
-        for key in ["pNombre", "sNombre", "pApellido", "sApellido", "correo", "idRol", "idEstado"]:
+        for key in [
+            "pNombre",
+            "sNombre",
+            "pApellido",
+            "sApellido",
+            "correo",
+            "idRol",
+            "idEstado",
+        ]:
             # Solo actualizar si el campo fue proporcionado y tiene valor
             if key in kwargs and kwargs[key] is not None:
                 setattr(usuario, key, kwargs[key])
@@ -181,10 +197,10 @@ class UsuarioService:
     def eliminar_usuario(idUsuario):
         """
         Metodo estatico que elimina permanentemente un usuario de la base de datos.
-        
+
         Args:
             idUsuario (str): Identificador unico del usuario a eliminar.
-        
+
         Returns:
             Usuario: Objeto usuario eliminado si existia, None si no se encontro.
         """
@@ -210,10 +226,10 @@ class UsuarioService:
         Metodo estatico que desactiva un usuario cambiando su estado a inactivo (EST-002).
         A diferencia de eliminar, este metodo conserva el registro en la base de datos
         pero lo marca como no activo para que no pueda iniciar sesion.
-        
+
         Args:
             idUsuario (str): Identificador unico del usuario a desactivar.
-        
+
         Returns:
             Usuario: Objeto usuario desactivado si existia, None si no se encontro.
         """
@@ -232,7 +248,7 @@ class UsuarioService:
 
         # Retornar el usuario desactivado
         return usuario
-    
+
     @staticmethod
     def activar_usuario(idUsuario):
         """
@@ -245,4 +261,3 @@ class UsuarioService:
         usuario.idEstado = "EST-001"
         db.session.commit()
         return usuario
-    

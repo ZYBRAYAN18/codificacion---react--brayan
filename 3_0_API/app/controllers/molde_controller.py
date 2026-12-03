@@ -4,11 +4,13 @@ PROPOSITO: Controlador de endpoints para el modulo de moldes.
            Restringe modificaciones solo a ROL-001 (Administrador)
            y permite lectura con token autenticado (Admin o Empleado).
 """
+
 # pylint: disable=broad-exception-caught,invalid-name,line-too-long
 
-from flask import request, jsonify
-from app.utils.decorators import token_requerido, rol_requerido
+from flask import jsonify, request
+
 from app.services.molde_service import MoldeService
+from app.utils.decorators import rol_requerido, token_requerido
 
 
 class MoldeController:
@@ -20,7 +22,7 @@ class MoldeController:
         """Transforma una entidad CategoriaMolde en diccionario para respuesta JSON."""
         return {
             "idCategoriaMolde": categoria.idCategoriaMolde,
-            "nombreCategoria": categoria.nombreCategoria
+            "nombreCategoria": categoria.nombreCategoria,
         }
 
     @staticmethod
@@ -38,10 +40,10 @@ class MoldeController:
                 {
                     "idMoldeTalla": t.idMoldeTalla,
                     "talla": t.talla,
-                    "imagenUrl": t.imagenUrl
+                    "imagenUrl": t.imagenUrl,
                 }
                 for t in molde.imagenes_tallas
-            ]
+            ],
         }
 
     # ------------------ SUBIDA DE ARCHIVOS ------------------
@@ -50,22 +52,29 @@ class MoldeController:
     def subir_imagen():
         """Sube un archivo de imagen desde el dispositivo y devuelve su URL publica."""
         if "archivo" not in request.files:
-            return jsonify({
-                "status": "error",
-                "message": "No se envió ningún archivo de imagen"
-            }), 400
+            return (
+                jsonify(
+                    {
+                        "status": "error",
+                        "message": "No se envió ningún archivo de imagen",
+                    }
+                ),
+                400,
+            )
 
         archivo = request.files["archivo"]
         try:
             url_relativa = MoldeService.guardar_imagen_talla(archivo)
             url_completa = f"{request.host_url.rstrip('/')}{url_relativa}"
-            return jsonify({
-                "status": "success",
-                "data": {
-                    "url": url_completa,
-                    "urlRelativa": url_relativa
-                }
-            }), 201
+            return (
+                jsonify(
+                    {
+                        "status": "success",
+                        "data": {"url": url_completa, "urlRelativa": url_relativa},
+                    }
+                ),
+                201,
+            )
         except ValueError as ve:
             return jsonify({"status": "error", "message": str(ve)}), 400
         except Exception as e:
@@ -78,10 +87,17 @@ class MoldeController:
         """Obtiene el listado completo de categorias de moldes."""
         try:
             categorias = MoldeService.listar_categorias()
-            return jsonify({
-                "status": "success",
-                "data": [MoldeController._serializar_categoria(c) for c in categorias]
-            }), 200
+            return (
+                jsonify(
+                    {
+                        "status": "success",
+                        "data": [
+                            MoldeController._serializar_categoria(c) for c in categorias
+                        ],
+                    }
+                ),
+                200,
+            )
         except Exception as e:
             return jsonify({"status": "error", "message": str(e)}), 500
 
@@ -92,16 +108,26 @@ class MoldeController:
         data = request.get_json() or {}
         nombre = data.get("nombreCategoria")
         if not nombre:
-            return jsonify({
-                "status": "error",
-                "message": "El nombre de la categoría es requerido"
-            }), 400
+            return (
+                jsonify(
+                    {
+                        "status": "error",
+                        "message": "El nombre de la categoría es requerido",
+                    }
+                ),
+                400,
+            )
         try:
             cat = MoldeService.crear_categoria(nombre)
-            return jsonify({
-                "status": "success",
-                "data": MoldeController._serializar_categoria(cat)
-            }), 201
+            return (
+                jsonify(
+                    {
+                        "status": "success",
+                        "data": MoldeController._serializar_categoria(cat),
+                    }
+                ),
+                201,
+            )
         except ValueError as ve:
             return jsonify({"status": "error", "message": str(ve)}), 400
         except Exception as e:
@@ -114,14 +140,16 @@ class MoldeController:
         try:
             cat = MoldeService.eliminar_categoria(idCategoriaMolde)
             if not cat:
-                return jsonify({
-                    "status": "error",
-                    "message": "Categoría no encontrada"
-                }), 404
-            return jsonify({
-                "status": "success",
-                "message": "Categoría eliminada exitosamente"
-            }), 200
+                return (
+                    jsonify({"status": "error", "message": "Categoría no encontrada"}),
+                    404,
+                )
+            return (
+                jsonify(
+                    {"status": "success", "message": "Categoría eliminada exitosamente"}
+                ),
+                200,
+            )
         except ValueError as ve:
             return jsonify({"status": "error", "message": str(ve)}), 400
         except Exception as e:
@@ -137,14 +165,17 @@ class MoldeController:
             categoria = request.args.get("categoria")
             genero = request.args.get("genero")
             moldes = MoldeService.listar_moldes(
-                nombre=nombre,
-                idCategoria=categoria,
-                genero=genero
+                nombre=nombre, idCategoria=categoria, genero=genero
             )
-            return jsonify({
-                "status": "success",
-                "data": [MoldeController._serializar_molde(m) for m in moldes]
-            }), 200
+            return (
+                jsonify(
+                    {
+                        "status": "success",
+                        "data": [MoldeController._serializar_molde(m) for m in moldes],
+                    }
+                ),
+                200,
+            )
         except Exception as e:
             return jsonify({"status": "error", "message": str(e)}), 500
 
@@ -155,11 +186,19 @@ class MoldeController:
         try:
             molde = MoldeService.obtener_por_id(idMolde)
             if not molde:
-                return jsonify({"status": "error", "message": "Molde no encontrado"}), 404
-            return jsonify({
-                "status": "success",
-                "data": MoldeController._serializar_molde(molde)
-            }), 200
+                return (
+                    jsonify({"status": "error", "message": "Molde no encontrado"}),
+                    404,
+                )
+            return (
+                jsonify(
+                    {
+                        "status": "success",
+                        "data": MoldeController._serializar_molde(molde),
+                    }
+                ),
+                200,
+            )
         except Exception as e:
             return jsonify({"status": "error", "message": str(e)}), 500
 
@@ -169,10 +208,15 @@ class MoldeController:
         """Crea un nuevo molde con sus especificaciones tecnicas e imagenes por talla."""
         data = request.get_json() or {}
         if not data.get("nombreMolde") or not data.get("idCategoriaMolde"):
-            return jsonify({
-                "status": "error",
-                "message": "Nombre y Categoría son obligatorios"
-            }), 400
+            return (
+                jsonify(
+                    {
+                        "status": "error",
+                        "message": "Nombre y Categoría son obligatorios",
+                    }
+                ),
+                400,
+            )
         try:
             molde = MoldeService.crear_molde(
                 nombreMolde=data.get("nombreMolde"),
@@ -180,12 +224,17 @@ class MoldeController:
                 indicaciones=data.get("indicaciones", ""),
                 genero=data.get("genero", "unisex"),
                 idCategoriaMolde=data.get("idCategoriaMolde"),
-                tallas=data.get("tallas", [])
+                tallas=data.get("tallas", []),
             )
-            return jsonify({
-                "status": "success",
-                "data": MoldeController._serializar_molde(molde)
-            }), 201
+            return (
+                jsonify(
+                    {
+                        "status": "success",
+                        "data": MoldeController._serializar_molde(molde),
+                    }
+                ),
+                201,
+            )
         except ValueError as ve:
             return jsonify({"status": "error", "message": str(ve)}), 400
         except Exception as e:
@@ -199,11 +248,19 @@ class MoldeController:
         try:
             molde = MoldeService.actualizar_molde(idMolde, data)
             if not molde:
-                return jsonify({"status": "error", "message": "Molde no encontrado"}), 404
-            return jsonify({
-                "status": "success",
-                "data": MoldeController._serializar_molde(molde)
-            }), 200
+                return (
+                    jsonify({"status": "error", "message": "Molde no encontrado"}),
+                    404,
+                )
+            return (
+                jsonify(
+                    {
+                        "status": "success",
+                        "data": MoldeController._serializar_molde(molde),
+                    }
+                ),
+                200,
+            )
         except ValueError as ve:
             return jsonify({"status": "error", "message": str(ve)}), 400
         except Exception as e:
@@ -216,10 +273,15 @@ class MoldeController:
         try:
             molde = MoldeService.eliminar_molde(idMolde)
             if not molde:
-                return jsonify({"status": "error", "message": "Molde no encontrado"}), 404
-            return jsonify({
-                "status": "success",
-                "message": "Molde eliminado correctamente"
-            }), 200
+                return (
+                    jsonify({"status": "error", "message": "Molde no encontrado"}),
+                    404,
+                )
+            return (
+                jsonify(
+                    {"status": "success", "message": "Molde eliminado correctamente"}
+                ),
+                200,
+            )
         except Exception as e:
             return jsonify({"status": "error", "message": str(e)}), 500

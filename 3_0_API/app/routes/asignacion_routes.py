@@ -17,16 +17,32 @@ asignacion_bp = Blueprint("asignacion", __name__)
 
 # Registrar la ruta GET /api/asignaciones que lista todas las asignaciones del sistema
 # Retorna la lista completa de asignaciones ordenadas por fecha descendente
-asignacion_bp.add_url_rule("/api/asignaciones", view_func=AsignacionController.listar_asignaciones, methods=["GET"])
+asignacion_bp.add_url_rule(
+    "/api/asignaciones",
+    view_func=AsignacionController.listar_asignaciones,
+    methods=["GET"],
+)
 
 # Registrar la ruta POST /api/asignaciones que permite crear una nueva asignacion
 # Recibe el ID del empleado, ID del insumo y la cantidad a asignar
-asignacion_bp.add_url_rule("/api/asignaciones", view_func=AsignacionController.crear_asignacion, methods=["POST"])
+asignacion_bp.add_url_rule(
+    "/api/asignaciones",
+    view_func=AsignacionController.crear_asignacion,
+    methods=["POST"],
+)
 
 # Registrar la ruta GET /api/asignaciones/empleado/<id> que lista todas las asignaciones
 # de un empleado especifico identificado por su ID en la URL
-asignacion_bp.add_url_rule("/api/asignaciones/empleado/<string:idUsuario>", view_func=AsignacionController.asignaciones_empleado, methods=["GET"])
+asignacion_bp.add_url_rule(
+    "/api/asignaciones/empleado/<string:idUsuario>",
+    view_func=AsignacionController.asignaciones_empleado,
+    methods=["GET"],
+)
 
 # Registrar la ruta PUT /api/asignaciones/<id>/estado que cambia el estado de una asignacion
 # Permite actualizar el estado (ej: Pendiente, Aprobada, Rechazada) de una asignacion existente
-asignacion_bp.add_url_rule("/api/asignaciones/<string:idAsignacion>/estado", view_func=AsignacionController.cambiar_estado, methods=["PUT"])
+asignacion_bp.add_url_rule(
+    "/api/asignaciones/<string:idAsignacion>/estado",
+    view_func=AsignacionController.cambiar_estado,
+    methods=["PUT"],
+)

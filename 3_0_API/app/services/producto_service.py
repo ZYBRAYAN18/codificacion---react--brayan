@@ -23,7 +23,7 @@ class ProductoService:
     def listar_todos():
         """
         Metodo estatico que obtiene todos los productos registrados en el sistema.
-        
+
         Returns:
             list: Lista de todos los objetos Producto existentes en la base de datos.
         """
@@ -35,12 +35,12 @@ class ProductoService:
         """
         Metodo estatico que registra un nuevo producto en el sistema.
         Genera automaticamente un ID unico con prefijo "PRO".
-        
+
         Args:
             nombreProducto (str): Nombre descriptivo del producto.
             talla (str, optional): Talla del producto. Por defecto None.
             color (str, optional): Color del producto. Por defecto None.
-        
+
         Returns:
             Producto: Objeto del producto recien creado con su ID asignado.
         """
@@ -49,10 +49,10 @@ class ProductoService:
 
         # Crear la instancia del nuevo producto con los datos proporcionados
         p = Producto(
-            idProducto=nuevo_id,          # ID unico generado automaticamente
-            nombreProducto=nombreProducto, # Nombre del producto
-            talla=talla,                  # Talla del producto (opcional)
-            color=color                   # Color del producto (opcional)
+            idProducto=nuevo_id,  # ID unico generado automaticamente
+            nombreProducto=nombreProducto,  # Nombre del producto
+            talla=talla,  # Talla del producto (opcional)
+            color=color,  # Color del producto (opcional)
         )
 
         # Agregar el nuevo producto a la sesion de la base de datos
