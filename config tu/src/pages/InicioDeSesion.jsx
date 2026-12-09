@@ -27,21 +27,35 @@ function InicioDeSesion() {
   // Hook de navegación programática: permite redirigir al usuario después del login
   const navigate = useNavigate();
 
-  // Si el usuario ya cuenta con una sesión corporativa activa, redirigir de inmediato
+  // Si el usuario ya cuenta con una sesión corporativa válida en el servidor, redirigir
   useEffect(() => {
+    let cancelado = false;
     const userStr = localStorage.getItem('usuarioLogueado');
-    if (userStr) {
+    if (!userStr) return undefined;
+
+    const comprobarSesion = async () => {
       try {
         const user = JSON.parse(userStr);
+        await api.auth.verificarToken();
+        if (cancelado) return;
         if (user.idRol === 'ROL-001') {
           navigate('/dashboardadmin', { replace: true });
         } else {
           navigate('/registro-horas', { replace: true });
         }
       } catch {
-        localStorage.clear();
+        if (!cancelado) {
+          localStorage.removeItem('kimuka_sesion_activa');
+          localStorage.removeItem('usuarioLogueado');
+          localStorage.removeItem('token');
+        }
       }
-    }
+    };
+
+    comprobarSesion();
+    return () => {
+      cancelado = true;
+    };
   }, [navigate]);
 
   // ---------------------------------------------------------------------------

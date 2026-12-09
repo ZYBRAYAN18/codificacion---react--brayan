@@ -15,8 +15,9 @@
 //   - Navigate: componente de redirección programática
 //   - useLocation: hook para obtener la ubicación/URL actual
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-// Importa useEffect para ejecutar efectos secundarios (listeners de eventos del navegador)
-import { useEffect } from 'react';
+// Importa useEffect y useState para validar sesión con el servidor
+import { useEffect, useState } from 'react';
+import { api } from './api';
 
 // Importa los componentes de layout que aparecen en todas las páginas
 import Header from './components/Header';   // Encabezado de la aplicación
@@ -102,97 +103,103 @@ import MoldesPage from './pages/MoldesPage';
 //   - rolRequerido: (opcional) string con el ID del rol requerido (ej: 'ROL-001')
 //                   Si no se especifica, cualquier usuario autenticado puede acceder
 // ============================================================================
+const limpiarSesionLocal = () => {
+  localStorage.removeItem('kimuka_sesion_activa');
+  localStorage.removeItem('usuarioLogueado');
+  localStorage.removeItem('token');
+};
+
 const RutaProtegida = ({ children, rolRequerido }) => {
   // Obtiene la ubicación actual del navegador para re-ejecutar el efecto
   // cada vez que la ruta cambia
   const location = useLocation();
+  const [sesionVerificada, setSesionVerificada] = useState(false);
 
   // ---------------------------------------------------------------------------
-  // Efecto secundario: Listener de eventos del navegador
-  // ---------------------------------------------------------------------------
-  // Se ejecuta cada vez que location.pathname o rolRequerido cambian.
-  // Su propósito es detectar navegación retrocedida (flecha atrás) y
-  // verificar que la sesión siga siendo válida.
+  // Efecto secundario: Verificación real con /api/auth/verificar-token + popstate
   // ---------------------------------------------------------------------------
   useEffect(() => {
-    // Función interna que verifica si hay una sesión activa
-    const verificarSesion = () => {
-      // Verifica si existe algún indicador de sesión en localStorage
-      const sesionActiva = localStorage.getItem('kimuka_sesion_activa') || localStorage.getItem('usuarioLogueado');
-      // Si no hay sesión, redirige al login usando reemplazo de historial del navegador
-      // window.location.replace() es más agresivo que <Navigate> porque opera
-      // a nivel del navegador, no solo de React Router
+    let cancelado = false;
+
+    const expulsarAlLogin = () => {
+      limpiarSesionLocal();
+      window.location.replace('/login');
+    };
+
+    const verificarLocalYServidor = async () => {
+      const sesionActiva =
+        localStorage.getItem('kimuka_sesion_activa') ||
+        localStorage.getItem('usuarioLogueado');
       if (!sesionActiva) {
-        window.location.replace('/login');
+        expulsarAlLogin();
         return;
       }
 
-      // Si se requiere un rol específico, verifica que el usuario lo tenga
       if (rolRequerido) {
         let usuario;
         try {
-          // Intenta parsear el objeto usuario guardado en localStorage
           usuario = JSON.parse(localStorage.getItem('usuarioLogueado'));
         } catch {
-          // Si el JSON está corrupto, redirige al login
-          window.location.replace('/login');
+          expulsarAlLogin();
           return;
         }
-        // Verifica que el usuario tenga el rol requerido para acceder a esta ruta
         if (!usuario || usuario.idRol !== rolRequerido) {
-          window.location.replace('/login');
+          expulsarAlLogin();
           return;
+        }
+      }
+
+      try {
+        await api.auth.verificarToken();
+        if (!cancelado) {
+          setSesionVerificada(true);
+        }
+      } catch {
+        if (!cancelado) {
+          expulsarAlLogin();
         }
       }
     };
 
-    // Handler para el evento popstate (disparado por flechas del navegador)
-    // Cuando el usuario presiona "atrás", este handler intercepta y verifica
-    // que la sesión siga activa antes de permitir la navegación
     const handlePopState = () => {
-      verificarSesion();
+      verificarLocalYServidor();
     };
 
-    // Registra el listener de eventos en la ventana del navegador
     window.addEventListener('popstate', handlePopState);
+    verificarLocalYServidor();
 
-    // Ejecuta la verificación inmediatamente al montar o cambiar de ruta
-    verificarSesion();
-
-    // Función de limpieza: elimina el listener cuando el componente se desmonta
-    // o cuando cambian las dependencias del efecto, previniendo memory leaks
     return () => {
+      cancelado = true;
       window.removeEventListener('popstate', handlePopState);
     };
-  }, [rolRequerido, location.pathname]); // Dependencias: se re-ejecuta al cambiar de ruta o rol
+  }, [rolRequerido, location.pathname]);
 
-  // ---------------------------------------------------------------------------
-  // Renderizado condicional (síncrono, durante el render):
-  // Esta verificación se ejecuta en cada render del componente como primera
-  // línea de defensa. El useEffect + popstate es una segunda línea de defensa
-  // para navegación retrocedida.
-  // ---------------------------------------------------------------------------
-
-  // Verifica si hay sesión activa al momento del render
-  const sesionActiva = localStorage.getItem('kimuka_sesion_activa') || localStorage.getItem('usuarioLogueado');
-  // Si no hay sesión, redirige a /login usando React Router (reemplaza la ruta actual)
+  // Verifica si hay sesión local y rol válido de forma síncrona
+  const sesionActiva =
+    localStorage.getItem('kimuka_sesion_activa') ||
+    localStorage.getItem('usuarioLogueado');
   if (!sesionActiva) {
     return <Navigate to="/login" replace />;
   }
 
-  // Si se requiere un rol específico, verifica que el usuario lo tenga
   if (rolRequerido) {
     let usuario;
     try {
       usuario = JSON.parse(localStorage.getItem('usuarioLogueado'));
     } catch {
-      // JSON corrupto → redirigir al login
       return <Navigate to="/login" replace />;
     }
-    // Si el usuario no existe o no tiene el rol requerido → redirigir al login
     if (!usuario || usuario.idRol !== rolRequerido) {
       return <Navigate to="/login" replace />;
     }
+  }
+
+  if (!sesionVerificada) {
+    return (
+      <main className="content-wrapper text-center">
+        <p className="text-secondary">Verificando sesión...</p>
+      </main>
+    );
   }
 
   // Si todas las verificaciones pasan, renderiza el contenido protegido
