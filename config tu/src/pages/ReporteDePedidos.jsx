@@ -212,7 +212,7 @@ function ReporteDePedidos() {
       <main className="content-wrapper">
         {/* Imagen decorativa del panel de reportes */}
         <div className="img-principal">
-          <img src="../img/panelDeReportes kk    .png" alt="Análisis Operativo" />
+          <img src="../img/panelDeReportes kk  .png" alt="Análisis Operativo" />
         </div>
 
         {/* Barra de herramientas con título de la sección */}

@@ -7,8 +7,10 @@
 // ============================================================================
 
 // Obtiene la URL base de la API desde las variables de entorno de Vite (.env)
-// Si no existe la variable VITE_API_URL, usa localhost:5000 como valor por defecto
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:5000';
+// En producción usa el mismo origen del navegador (Nginx proxy); en desarrollo local usa 127.0.0.1:5000
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? window.location.origin : 'http://127.0.0.1:5000');
 
 // ---------------------------------------------------------------------------
 // Función auxiliar: getToken
@@ -125,14 +127,27 @@ export const api = {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    // Ejecuta la petición fetch contra la URL completa de la API
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-      headers,    // Headers con autenticación
-      ...options, // Opciones adicionales (method, body, etc.) que pueden sobreescribir headers
-    });
+    // Ejecuta la petición fetch con timeout de 10s para fallar rápido si la red/firewall bloquea
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), options.timeoutMs || 10000);
+    let response;
+    try {
+      response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        headers,    // Headers con autenticación
+        signal: controller.signal,
+        ...options, // Opciones adicionales (method, body, etc.) que pueden sobreescribir headers
+      });
+    } finally {
+      clearTimeout(timer);
+    }
 
-    // Convierte la respuesta a formato JSON
-    const data = await response.json();
+    // Convierte la respuesta a formato JSON de forma segura
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      data = {};
+    }
 
     // Si la respuesta HTTP indica error (4xx, 5xx), lanza una excepción
     // El mensaje de error viene del backend en data.message, o se usa el código HTTP
